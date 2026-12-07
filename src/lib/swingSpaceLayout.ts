@@ -4,7 +4,7 @@
 // changed (SWING_SPACE_VERSION), keeping the cubicles and anything else added to it.
 
 import type { PlanObject, Project, Pt, Scenario } from '@/types/plan';
-import { makeDoor, makeLabel, makeRoom, makeWall, uid } from './objects';
+import { makeDimension, makeDoor, makeLabel, makeRoom, makeWall, uid } from './objects';
 import { perp } from './geometry';
 import { insetByWalls } from './sampleProject';
 
@@ -13,7 +13,7 @@ export const isSwingSpaceLayout = (s: Scenario) => s.purpose === SWING_SPACE_PUR
 export const swingSpaceLayoutOf = (p: Project) => p.scenarios.find(isSwingSpaceLayout);
 
 /** Bump when the drawing below changes, so saved Swing space tabs get redrawn by Update floor plan. */
-export const SWING_SPACE_VERSION = 1;
+export const SWING_SPACE_VERSION = 2;
 
 const SKETCH = 'From the hand sketch of the swing space (measured wall lengths).';
 const P = (x: number, y: number): Pt => ({ x: x * 12, y: y * 12 }); // feet -> plan inches
@@ -92,7 +92,25 @@ export function swingSpaceObjects(): PlanObject[] {
     label(-5, H - BACK - BACK_DOOR / 2, 'Conference room', '#475569'),
   );
 
-  const note = label(W / 2, H + 2, 'Swing space: from the hand sketch (wall lengths as measured; not to scale).', '#b45309');
+  // Every measurement on the sketch, as a dimension line outside its wall with the sketch's name
+  // for that wall. Offsets are in inches; negative is above a left-to-right line or right of a
+  // top-to-bottom one.
+  const dim = (a: [number, number], b: [number, number], text: string, offset: number) => ({
+    ...makeDimension(P(...a), P(...b), offset),
+    name: text,
+    measuredLabel: text,
+    notes: SKETCH,
+  });
+  objs.push(
+    dim([CORNER, 0], [CORNER + WIN, 0], "7'-4\" window", -20),
+    dim([CORNER + WIN, 0], [W, 0], "8'-4\" kitchen wall", -20),
+    dim([W, 0], [W, TOP_R], "7'-4\" right of door", -20),
+    dim([W, TOP_R + DOORS], [W, H], "4'-7\" left of door", -20),
+    dim([0, H], [W, H], "18'-9\" left wall", 20),
+    dim([0, H - BACK], [0, H], "12'-9\" back wall (conference room)", 20),
+  );
+
+  const note = label(W / 2, H + 3.5, 'Swing space: from the hand sketch (wall lengths as measured; not to scale).', '#b45309');
   objs.push({ ...note, style: { ...note.style, fontSize: 7 } });
   return objs;
 }
@@ -112,10 +130,13 @@ function swingSpaceLayout(): Scenario {
   };
 }
 
-/** Open the Swing space tab, making its layout the first time. */
+/** Open the Swing space tab, making its layout the first time (and redrawing a saved one from an older sketch). */
 export function openSwingSpace(p: Project): Project {
   const s = swingSpaceLayoutOf(p);
-  if (s) return { ...p, activeScenarioId: s.id };
+  if (s) {
+    const fresh = refreshSwingSpace(s);
+    return { ...p, scenarios: fresh === s ? p.scenarios : p.scenarios.map((x) => (x.id === s.id ? fresh : x)), activeScenarioId: s.id };
+  }
   const fresh = swingSpaceLayout();
   return { ...p, scenarios: [...p.scenarios, fresh], activeScenarioId: fresh.id };
 }

@@ -17,6 +17,22 @@ describe('Swing space tab', () => {
     for (const l of ["18'-9\"", "12'-9\"", "7'-4\"", "4'-7\"", "7'-4\" window", "8'-4\" kitchen wall"]) expect(labels).toContain(l);
   });
 
+  it('shows every measurement from the sketch as a dimension line', () => {
+    const s = swingSpaceLayoutOf(openSwingSpace(createSampleProject()))!;
+    const dims = s.objects.flatMap((o) => (o.kind === 'dimension' ? [o.measuredLabel] : []));
+    expect(dims.sort()).toEqual(["12'-9\" back wall (conference room)", "18'-9\" left wall", "4'-7\" left of door", "7'-4\" right of door", "7'-4\" window", "8'-4\" kitchen wall"]);
+  });
+
+  it('redraws a saved tab from an older sketch when opened, keeping what was added', () => {
+    const p = openSwingSpace(createSampleProject());
+    const s = swingSpaceLayoutOf(p)!;
+    const note = { ...s.objects.find((o) => o.kind === 'label')!, id: 'mine', name: 'My note' };
+    const stale = { ...s, layoutVersion: 1, objects: [...s.objects.filter((o) => o.kind !== 'dimension'), note] };
+    const back = swingSpaceLayoutOf(openSwingSpace(openFloorPlan({ ...p, scenarios: p.scenarios.map((x) => (x.id === s.id ? stale : x)) })))!;
+    expect(back.objects.filter((o) => o.kind === 'dimension')).toHaveLength(6);
+    expect(back.objects.some((o) => o.name === 'My note')).toBe(true);
+  });
+
   it('is left alone by Update floor plan and is not the floor plan', () => {
     const base = createSampleProject();
     const p = openSwingSpace(base);
