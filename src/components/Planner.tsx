@@ -342,31 +342,39 @@ export default function Planner() {
             <button className="rounded border border-slate-300 px-1.5 lg:hidden" onClick={() => { setLeftOpen((o) => !o); setRightOpen(false); }}>
               {leftOpen ? 'Close' : 'Library'}
             </button>
-            {/* Tabs: the floor plan, the cubicle walls of the cube areas, or sample cubicle sizes */}
-            <div className="flex overflow-hidden rounded border border-slate-300" role="tablist" aria-label="View">
-              {(['plan', 'walls', 'sizes', 'old', 'swing', 'checklist'] as const).map((t) => (
-                <button
-                  key={t}
-                  role="tab"
-                  aria-selected={t === currentTab}
-                  className={`px-2 py-0.5 ${t === currentTab ? 'bg-navy text-white' : 'text-slate-600 hover:bg-slate-100'}`}
-                  onClick={() => {
-                    if (t === currentTab) return;
-                    if (t === 'checklist') {
-                      setChecklistOpen(true);
-                      st().select([]);
-                      return;
-                    }
-                    setChecklistOpen(false);
-                    if (t === layoutTab) return;
-                    st().commit((p) => (t === 'walls' ? openCubicleWalls(p) : t === 'sizes' ? openCubicleSizes(p) : t === 'old' ? openOldOffice(p) : t === 'swing' ? openSwingSpace(p) : openFloorPlan(p)));
+            {/* View picker: the floor plan, its cubicle walls, sample cubicle sizes, the old office, the swing space, or the checklist */}
+            <label className="flex shrink-0 items-center gap-1 font-semibold text-slate-600">
+              View
+              <select
+                aria-label="View"
+                value={currentTab}
+                className="cursor-pointer rounded border border-navy bg-navy px-2 py-0.5 font-semibold text-white"
+                onChange={(e) => {
+                  const t = e.target.value as typeof currentTab | 'swing';
+                  if (t === currentTab) return;
+                  if (t === 'checklist') {
+                    setChecklistOpen(true);
                     st().select([]);
-                  }}
-                >
-                  {t === 'plan' ? 'Floor plan' : t === 'walls' ? 'Cubicle walls' : t === 'sizes' ? 'Cubicle sizes' : t === 'old' ? 'Old office' : t === 'swing' ? 'Swing space' : 'Checklist'}
-                </button>
-              ))}
-            </div>
+                    return;
+                  }
+                  setChecklistOpen(false);
+                  if (t === layoutTab) return;
+                  st().commit((p) => (t === 'walls' ? openCubicleWalls(p) : t === 'sizes' ? openCubicleSizes(p) : t === 'old' ? openOldOffice(p) : t === 'swing' ? openSwingSpace(p) : openFloorPlan(p)));
+                  st().select([]);
+                }}
+              >
+                <optgroup label="New suite">
+                  <option value="plan">Floor plan</option>
+                  <option value="walls">Cubicle walls</option>
+                  <option value="sizes">Cubicle sizes</option>
+                  <option value="checklist">Checklist</option>
+                </optgroup>
+                <optgroup label="Other spaces">
+                  <option value="old">Old office</option>
+                  <option value="swing">Swing space</option>
+                </optgroup>
+              </select>
+            </label>
             {inWalls && (
               <span className="flex items-center gap-2 font-semibold">
                 <span className="flex items-center gap-1" style={{ color: LONG_WALL_COLOR }}>
