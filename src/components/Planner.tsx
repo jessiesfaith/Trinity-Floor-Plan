@@ -15,6 +15,7 @@ import { inventoryKey, LONG_WALL, LONG_WALL_COLOR, SHORT_WALL, SHORT_WALL_COLOR 
 import { isWallsLayout, openCubicleWalls, openFloorPlan, placeInSections } from '@/lib/wallsLayout';
 import { isSizesLayout, openCubicleSizes } from '@/lib/sizesLayout';
 import { isOldOfficeLayout, openOldOffice } from '@/lib/oldOfficeLayout';
+import { isSwingSpaceLayout, openSwingSpace } from '@/lib/swingSpaceLayout';
 import { BUILD_ID, isStaleAssetError, liveBuild, reloadOnce } from '@/lib/freshVersion';
 import { createSaveSync } from '@/lib/saveSync';
 import type { Project } from '@/types/plan';
@@ -204,7 +205,7 @@ export default function Planner() {
   // ---- Validation + capacity (deferred so dragging stays smooth).
   const scenario = activeScenario(project);
   const inWalls = isWallsLayout(scenario);
-  const layoutTab = inWalls ? 'walls' : isSizesLayout(scenario) ? 'sizes' : isOldOfficeLayout(scenario) ? 'old' : 'plan';
+  const layoutTab = inWalls ? 'walls' : isSizesLayout(scenario) ? 'sizes' : isOldOfficeLayout(scenario) ? 'old' : isSwingSpaceLayout(scenario) ? 'swing' : 'plan';
   const currentTab = checklistOpen ? 'checklist' : layoutTab;
   const wallCount = (key: string) => scenario.objects.filter((o) => o.kind === 'furniture' && o.inventoryItem === key).length;
   const owned = (key: string) => project.inventory?.find((x) => inventoryKey(x) === key)?.qty;
@@ -343,7 +344,7 @@ export default function Planner() {
             </button>
             {/* Tabs: the floor plan, the cubicle walls of the cube areas, or sample cubicle sizes */}
             <div className="flex overflow-hidden rounded border border-slate-300" role="tablist" aria-label="View">
-              {(['plan', 'walls', 'sizes', 'old', 'checklist'] as const).map((t) => (
+              {(['plan', 'walls', 'sizes', 'old', 'swing', 'checklist'] as const).map((t) => (
                 <button
                   key={t}
                   role="tab"
@@ -358,11 +359,11 @@ export default function Planner() {
                     }
                     setChecklistOpen(false);
                     if (t === layoutTab) return;
-                    st().commit((p) => (t === 'walls' ? openCubicleWalls(p) : t === 'sizes' ? openCubicleSizes(p) : t === 'old' ? openOldOffice(p) : openFloorPlan(p)));
+                    st().commit((p) => (t === 'walls' ? openCubicleWalls(p) : t === 'sizes' ? openCubicleSizes(p) : t === 'old' ? openOldOffice(p) : t === 'swing' ? openSwingSpace(p) : openFloorPlan(p)));
                     st().select([]);
                   }}
                 >
-                  {t === 'plan' ? 'Floor plan' : t === 'walls' ? 'Cubicle walls' : t === 'sizes' ? 'Cubicle sizes' : t === 'old' ? 'Old office' : 'Checklist'}
+                  {t === 'plan' ? 'Floor plan' : t === 'walls' ? 'Cubicle walls' : t === 'sizes' ? 'Cubicle sizes' : t === 'old' ? 'Old office' : t === 'swing' ? 'Swing space' : 'Checklist'}
                 </button>
               ))}
             </div>

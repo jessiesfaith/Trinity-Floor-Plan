@@ -17,9 +17,9 @@ const st = usePlanStore.getState;
 
 export function PlanHeader() {
   const suite = usePlanStore((s) => s.project.address);
-  const old = usePlanStore((s) => activeScenario(s.project).purpose === 'old-office');
-  // The Old office tab is not the new suite, so it does not carry the suite's address.
-  const address = old ? 'Old office (moving from)' : suite;
+  const purpose = usePlanStore((s) => activeScenario(s.project).purpose);
+  // The Old office and Swing space tabs are not the new suite, so they do not carry the suite's address.
+  const address = purpose === 'old-office' ? 'Old office (moving from)' : purpose === 'swing-space' ? 'Swing space (temporary)' : suite;
   if (!address) return null;
   return (
     <div className="pointer-events-none absolute left-2 top-2 z-10 max-w-[calc(100%-14rem)] truncate rounded-md bg-navy/90 px-3 py-1 text-sm font-semibold text-white shadow sm:max-w-[calc(100%-24rem)]">

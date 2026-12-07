@@ -48,7 +48,7 @@ function titleLines(p: Project, o: ExportOptions): string[] {
   const v = validate(s.objects, p.settings, { background: p.background });
   const c = computeCapacity(s.objects, v);
   // The Old office is not the new suite: its pages do not carry the suite's address.
-  const where = s.purpose === 'old-office' ? ' · Old office (moving from)' : p.address ? ` · ${p.address}` : '';
+  const where = s.purpose === 'old-office' ? ' · Old office (moving from)' : s.purpose === 'swing-space' ? ' · Swing space (temporary)' : p.address ? ` · ${p.address}` : '';
   const lines = [`${p.name}${where} — ${s.name}`];
   if (o.showVersionAndDate) lines.push(`Layout version r${s.revision} · Exported ${new Date().toLocaleString()} · ${o.printScale ? `Scale ${scaleLabel(o.printScale)}` : 'Not to scale'}`);
   if (o.showSeatCounts) lines.push(`Workstations ${c.totalWorkstations} · Seats ${c.totalSeats} (feasible ${c.feasibleSeats}) · Conflicts ${c.conflicts}`);
@@ -75,7 +75,7 @@ export function buildSvg(p: Project, o: ExportOptions, extra: Partial<SvgOptions
     background: o.includeBackground ? p.background : undefined,
     layers: p.layers,
     titleBlock: titleLines(p, o),
-    header: s.purpose === 'old-office' ? 'Old office (moving from)' : p.address || undefined,
+    header: s.purpose === 'old-office' ? 'Old office (moving from)' : s.purpose === 'swing-space' ? 'Swing space (temporary)' : p.address || undefined,
     inventory: o.showInventory ? p.inventory : undefined,
     ...extra,
   });

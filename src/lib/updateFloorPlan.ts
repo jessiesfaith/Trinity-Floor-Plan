@@ -6,9 +6,10 @@ import type { PlanObject, Project, Scenario } from '@/types/plan';
 import { createSampleProject } from './sampleProject';
 import { isSizesLayout, sampleCubicles } from './sizesLayout';
 import { isOldOfficeLayout, oldOfficeIsOutdated, refreshOldOffice } from './oldOfficeLayout';
+import { isSwingSpaceLayout, refreshSwingSpace, swingSpaceIsOutdated } from './swingSpaceLayout';
 
-/** Layouts with no Trinity suite in them (sample cubicles, the old office): never updated. */
-const notSuite = (s: Scenario) => isSizesLayout(s) || isOldOfficeLayout(s);
+/** Layouts with no Trinity suite in them (sample cubicles, the old office, the swing space): never updated. */
+const notSuite = (s: Scenario) => isSizesLayout(s) || isOldOfficeLayout(s) || isSwingSpaceLayout(s);
 
 /**
  * True when an object belongs to the floor plan itself rather than to the user's layout:
@@ -72,6 +73,7 @@ export function updateFloorPlan(project: Project): FloorPlanUpdate {
 
   const scenarios = project.scenarios.map((s) => {
     if (isOldOfficeLayout(s)) return refreshOldOffice(s); // its own drawing, redrawn when it changes
+    if (isSwingSpaceLayout(s)) return refreshSwingSpace(s);
     if (notSuite(s)) return s; // sample cubicles: no Trinity suite
     const base = structuredClone(starter) as PlanObject[];
     const newRoomId = new Map(base.filter((o) => o.kind === 'room').map((r) => [r.name, r.id]));
@@ -107,7 +109,7 @@ function geometryKey(objs: PlanObject[]): string {
  * plan has since dropped, so "Update floor plan" would help.
  */
 export function floorPlanIsOutdated(project: Project): boolean {
-  if (project.scenarios.some(oldOfficeIsOutdated)) return true;
+  if (project.scenarios.some((s) => oldOfficeIsOutdated(s) || swingSpaceIsOutdated(s))) return true;
   const isTrinity = project.scenarios.some((s) => s.objects.some((o) => o.kind === 'room' && o.fixed === 'Contractor-fixed'));
   if (!isTrinity) return false;
   starterGeometryKey ??= geometryKey(createSampleProject().scenarios[0].objects);
