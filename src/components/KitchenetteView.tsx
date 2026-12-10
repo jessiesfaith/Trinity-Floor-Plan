@@ -34,7 +34,7 @@ export function KitchenetteView() {
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <h2 className="text-lg font-semibold text-navy">Kitchenette wall</h2>
-            <p className="text-xs text-slate-500">The sink wall, seen straight on. Rows run left to right as you face the sink.</p>
+            <p className="text-xs text-slate-500">The sink wall, seen straight on. Rows run left to right as you face the sink. Faint dashed lines show the shelves inside the cabinets.</p>
           </div>
           <span className="flex items-center gap-2 text-xs">
             <button
@@ -268,6 +268,14 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
       {s}
     </text>
   );
+  /** Faint dashed lines for the shelves inside a cabinet: about one every 14" of height. */
+  const shelves = (x0: number, top: number, w: number, h: number) => {
+    const n = h < 18 ? 0 : Math.max(1, Math.round(h / 14) - 1);
+    return Array.from({ length: n }, (_, i) => {
+      const sy = top + (h / (n + 1)) * (i + 1);
+      return <line key={`sh${x0}-${top}-${i}`} x1={x0 + 1.5} x2={x0 + w - 1.5} y1={sy} y2={sy} stroke="#94a3b8" strokeWidth={0.3} strokeDasharray="1.2 1" opacity={0.75} />;
+    });
+  };
   /** Doors on a cabinet front; a single door's handle can be put on either edge, at a given height. */
   const doors = (x0: number, top: number, w: number, h: number, handlesLow = false, handleSide: 'left' | 'right' = 'right', handleY?: number) => {
     const n = w >= 27 ? 2 : 1;
@@ -313,6 +321,7 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
           return (
             <g key={p.id}>
               <rect x={ux} y={top} width={p.width} height={p.height} fill={CAB} stroke={LINE} strokeWidth={0.5} />
+              {shelves(ux, top, p.width, p.height - mh - 1.5)}
               {where === 'center' ? (
                 <>
                   {doors(ux, top, p.width, p.height - mh - 1.5, true)}
@@ -359,6 +368,7 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
         return (
           <g key={p.id}>
             <rect x={ux} y={top} width={p.width} height={p.height} fill={CAB} stroke={LINE} strokeWidth={0.5} />
+            {shelves(ux, top, p.width, p.height)}
             {doors(ux, top, p.width, p.height, true)}
             {text(ux + p.width / 2, top + p.height / 2, label, { size: Math.min(FS, p.width / 7) })}
             {text(ux + p.width / 2, top - 3, f(p.width), { color: '#c04848', size: 2.8 })}
@@ -388,7 +398,10 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
             const hx = p.opens === 'right' ? lx + p.width - 3 : lx + 3; // handles on the side the doors open
             g.push(<line key="h1" x1={hx} x2={hx} y1={top + p.height * 0.18} y2={top + p.height * 0.28} stroke={LINE} strokeWidth={0.7} strokeLinecap="round" />);
             g.push(<line key="h2" x1={hx} x2={hx} y1={top + p.height * 0.36} y2={top + p.height * 0.5} stroke={LINE} strokeWidth={0.7} strokeLinecap="round" />);
-          } else g.push(<g key="d">{doors(lx, top, p.width, p.height - TOE_KICK)}</g>);
+          } else {
+            g.push(<g key="sh">{shelves(lx, top, p.width, p.height - TOE_KICK)}</g>);
+            g.push(<g key="d">{doors(lx, top, p.width, p.height - TOE_KICK)}</g>);
+          }
           g.push(<g key="t">{text(lx + p.width / 2, top + p.height * 0.62, label, { size: Math.min(FS, p.width / 7) })}</g>);
           g.push(<g key="ht">{text(lx + p.width / 2, top + p.height * 0.62 + 4.5, f(p.height) + ' tall', { color: '#64748b', size: 2.5 })}</g>);
         } else {
@@ -415,6 +428,8 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
                 g.push(<line key={`tip${tx}`} x1={tx + 1.5} x2={tx + 5.5} y1={cabTop + 3.25} y2={cabTop + 3.25} stroke={LINE} strokeWidth={0.5} strokeLinecap="round" />);
               }
             if (p.kind === 'base') g.push(<line key="drh" x1={lx + p.width / 2 - 2.5} x2={lx + p.width / 2 + 2.5} y1={cabTop + 3} y2={cabTop + 3} stroke={LINE} strokeWidth={0.5} strokeLinecap="round" />);
+            // Shelves behind the doors (not under the sink, where the plumbing goes).
+            if (p.kind === 'base') g.push(<g key="sh">{shelves(lx, cabTop + dh, p.width, cabH - dh)}</g>);
             g.push(<g key="d">{doors(lx, cabTop + dh, p.width, cabH - dh)}</g>);
           }
           if (p.kind === 'sink-base') {
