@@ -409,8 +409,11 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
             const dh = 6;
             g.push(<rect key="dr" x={lx + 0.75} y={cabTop + 0.75} width={p.width - 1.5} height={dh - 1} fill="none" stroke={LINE} strokeWidth={0.3} rx={0.5} />);
             if (p.kind === 'sink-base')
-              for (const tx of [lx + 3, lx + p.width - 7])
-                g.push(<line key={`tip${tx}`} x1={tx} x2={tx + 4} y1={cabTop + 3} y2={cabTop + 3} stroke={LINE} strokeWidth={0.5} strokeLinecap="round" />);
+              // Two tiny tip-out drawers at the ends of the sink's top panel, each with its handle.
+              for (const tx of [lx + 1.75, lx + p.width - 8.75]) {
+                g.push(<rect key={`tipbox${tx}`} x={tx} y={cabTop + 1.5} width={7} height={3.5} fill="none" stroke={LINE} strokeWidth={0.3} rx={0.4} />);
+                g.push(<line key={`tip${tx}`} x1={tx + 1.5} x2={tx + 5.5} y1={cabTop + 3.25} y2={cabTop + 3.25} stroke={LINE} strokeWidth={0.5} strokeLinecap="round" />);
+              }
             if (p.kind === 'base') g.push(<line key="drh" x1={lx + p.width / 2 - 2.5} x2={lx + p.width / 2 + 2.5} y1={cabTop + 3} y2={cabTop + 3} stroke={LINE} strokeWidth={0.5} strokeLinecap="round" />);
             g.push(<g key="d">{doors(lx, cabTop + dh, p.width, cabH - dh)}</g>);
           }
