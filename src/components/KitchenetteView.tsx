@@ -412,7 +412,7 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
               const sy = y(p.shelf);
               g.push(<rect key="shelf" x={lx + 1} y={sy} width={p.width - 2} height={1} fill="#b08d57" stroke={LINE} strokeWidth={0.25} />);
               for (const bx of [lx + 4, lx + p.width - 4]) g.push(<path key={`br${bx}`} d={`M ${bx} ${sy + 1} v 3 l -2 -3`} fill="none" stroke={LINE} strokeWidth={0.35} />);
-              g.push(<g key="shelft">{text(lx + p.width / 2, sy - 2, `Shelf ${f(p.shelf)}`, { color: '#64748b', size: 2.3 })}</g>);
+              g.push(<g key="shelft">{text(lx + 2, sy - 2, `Shelf ${f(p.shelf)}`, { color: '#64748b', size: 2.3, anchor: 'start' })}</g>);
             }
             g.push(<path key="fau" d={`M ${cx} ${top} V ${top - 9} Q ${cx} ${top - 12} ${cx + 3} ${top - 12} H ${cx + 6} V ${top - 10}`} fill="none" stroke={LINE} strokeWidth={0.8} strokeLinecap="round" />);
           }

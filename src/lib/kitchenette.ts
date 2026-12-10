@@ -11,8 +11,8 @@ export const COUNTER_HEIGHT = 36; // floor to countertop (34½" cabinet + 1½" t
 export const TOE_KICK = 4;
 export const UPPER_TOP = 84; // top of the wall cabinets (7')
 export const BACKSPLASH_GAP = 18; // countertop to the bottom of standard wall cabinets
-/** Height of the shelf on the wall behind the sink: above the faucet, below the wall cabinets. */
-export const SINK_SHELF = 49;
+/** Height of the shelf on the wall behind the sink: halfway from the countertop to the wall cabinets (3'-9"). */
+export const SINK_SHELF = COUNTER_HEIGHT + BACKSPLASH_GAP / 2;
 
 export const KIND_INFO: Record<CabinetKind, { label: string; row: 'lower' | 'upper'; width: number; height: number }> = {
   'sink-base': { label: 'Sink base', row: 'lower', width: 36, height: COUNTER_HEIGHT },
@@ -45,7 +45,7 @@ export const piece = (kind: CabinetKind, width = KIND_INFO[kind].width, height =
  * office's 33½" refrigerator on the left (opening on its right), a 24" drawer base, and the 36" sink
  * base on the right; above them a cabinet over the fridge, a 24" wall cabinet, and a 36" microwave
  * cabinet over the sink (the small microwave in a cubby on its right, a full-height door beside it and one door above it),
- * a shelf on the wall behind the sink, above the faucet, and the coffee maker's spot on the counter
+ * a shelf on the wall behind the sink, halfway up to the wall cabinets, and the coffee maker's spot on the counter
  * over the drawer base.
  * The ceiling height is a guess (9') until it is measured.
  */
