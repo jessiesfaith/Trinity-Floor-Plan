@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, Plus, Printer, RotateCcw, Trash2 } from 'lucide-react';
 import { usePlanStore } from '@/store/usePlanStore';
 import type { CabinetKind, CabinetPiece, DisplayUnits, Kitchenette } from '@/types/plan';
-import { BACKSPLASH_GAP, COUNTER_HEIGHT, KIND_INFO, MICROWAVE, LOWER_KINDS, TOE_KICK, UPPER_KINDS, UPPER_TOP, defaultKitchenette, movePiece, piece, rowFit, updateKitchenette } from '@/lib/kitchenette';
+import { BACKSPLASH_GAP, COUNTER_HEIGHT, KIND_INFO, MICROWAVE, SINK_SHELF, LOWER_KINDS, TOE_KICK, UPPER_KINDS, UPPER_TOP, defaultKitchenette, movePiece, piece, rowFit, updateKitchenette } from '@/lib/kitchenette';
 import { formatLength } from '@/lib/units';
 import { LengthInput } from './LengthInput';
 
@@ -142,6 +142,33 @@ function RowEditor({ title, row, kinds, k, units }: { title: string; row: Row; k
                 Width
                 <LengthInput className="w-20" value={x.width} units={units} min={1} onCommit={(v) => patchPiece(row, x.id, { width: v })} />
               </label>
+              {x.kind === 'fridge' && (
+                <label className="flex items-center gap-1 text-slate-500">
+                  Opens on
+                  <select aria-label="Opens on" value={x.opens ?? 'left'} className="rounded border border-slate-200 px-1 py-0.5" onChange={(e) => patchPiece(row, x.id, { opens: e.target.value as 'left' | 'right' })}>
+                    <option value="left">Left</option>
+                    <option value="right">Right</option>
+                  </select>
+                </label>
+              )}
+              {x.kind === 'sink-base' && (
+                <label className="flex items-center gap-1 text-slate-500">
+                  <input type="checkbox" checked={x.shelf !== undefined} onChange={(e) => patchPiece(row, x.id, { shelf: e.target.checked ? SINK_SHELF : undefined })} />
+                  Shelf behind
+                  {x.shelf !== undefined && <LengthInput className="w-20" value={x.shelf} units={units} min={COUNTER_HEIGHT + 1} onCommit={(v) => patchPiece(row, x.id, { shelf: v })} />}
+                  {x.shelf !== undefined && <span>off the floor</span>}
+                </label>
+              )}
+              {x.kind === 'microwave-cabinet' && (
+                <label className="flex items-center gap-1 text-slate-500">
+                  Microwave
+                  <select aria-label="Microwave position" value={x.place ?? 'center'} className="rounded border border-slate-200 px-1 py-0.5" onChange={(e) => patchPiece(row, x.id, { place: e.target.value as 'left' | 'center' | 'right' })}>
+                    <option value="left">On the left</option>
+                    <option value="center">In the middle</option>
+                    <option value="right">On the right</option>
+                  </select>
+                </label>
+              )}
               {tall && !open && (
                 <label className="flex items-center gap-1 text-slate-500">
                   Height
@@ -263,18 +290,31 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
             </g>
           );
         if (p.kind === 'microwave-cabinet') {
-          // Cabinet box with the microwave in a cubby at the bottom, side doors beside it, doors above.
+          // Cabinet box with the microwave in a cubby at the bottom. In the middle: side doors beside it and
+          // doors across the top; to one side: one full-height door beside it and one door above it.
           const mw = Math.min(MICROWAVE.width, p.width - 4);
           const mh = Math.min(MICROWAVE.height, p.height - 6);
-          const mx = ux + (p.width - mw) / 2;
+          const where = p.place ?? 'center';
+          const mx = where === 'left' ? ux + 0.75 : where === 'right' ? ux + p.width - mw - 0.75 : ux + (p.width - mw) / 2;
           const my = top + p.height - mh - 0.75;
-          const side = (p.width - mw) / 2;
+          const leftGap = mx - ux;
+          const rightGap = ux + p.width - (mx + mw);
           return (
             <g key={p.id}>
               <rect x={ux} y={top} width={p.width} height={p.height} fill={CAB} stroke={LINE} strokeWidth={0.5} />
-              {doors(ux, top, p.width, p.height - mh - 1.5, true)}
-              {side >= 3 && doors(ux, my - 0.75, side, mh + 1.5, true)}
-              {side >= 3 && doors(mx + mw, my - 0.75, side, mh + 1.5, true)}
+              {where === 'center' ? (
+                <>
+                  {doors(ux, top, p.width, p.height - mh - 1.5, true)}
+                  {leftGap >= 3 && doors(ux, my - 0.75, leftGap, mh + 1.5, true)}
+                  {rightGap >= 3 && doors(mx + mw, my - 0.75, rightGap, mh + 1.5, true)}
+                </>
+              ) : (
+                // Microwave to one side: two large doors, one full height beside it and one above it.
+                <>
+                  {where === 'right' ? doors(ux, top, leftGap, p.height, true) : doors(mx + mw, top, rightGap, p.height, true)}
+                  {doors(where === 'right' ? mx - 0.75 : ux, top, mw + 0.75, p.height - mh - 1.5, true)}
+                </>
+              )}
               <rect x={mx} y={my} width={mw} height={mh} fill="#e5e7eb" stroke={LINE} strokeWidth={0.4} rx={0.6} />
               <rect x={mx + 1} y={my + 1} width={mw - 6} height={mh - 2} fill="#475569" rx={0.4} />
               <rect x={mx + mw - 4} y={my + 1} width={3} height={mh - 2} fill="#cbd5e1" />
@@ -326,8 +366,9 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
           g.push(<rect key="b" x={lx} y={top} width={p.width} height={p.height} fill={p.kind === 'fridge' ? '#e5e7eb' : CAB} stroke={LINE} strokeWidth={0.5} rx={p.kind === 'fridge' ? 1 : 0} />);
           if (p.kind === 'fridge') {
             g.push(<line key="split" x1={lx} x2={lx + p.width} y1={top + p.height * 0.32} y2={top + p.height * 0.32} stroke={LINE} strokeWidth={0.3} />);
-            g.push(<line key="h1" x1={lx + 3} x2={lx + 3} y1={top + p.height * 0.18} y2={top + p.height * 0.28} stroke={LINE} strokeWidth={0.7} strokeLinecap="round" />);
-            g.push(<line key="h2" x1={lx + 3} x2={lx + 3} y1={top + p.height * 0.36} y2={top + p.height * 0.5} stroke={LINE} strokeWidth={0.7} strokeLinecap="round" />);
+            const hx = p.opens === 'right' ? lx + p.width - 3 : lx + 3; // handles on the side the doors open
+            g.push(<line key="h1" x1={hx} x2={hx} y1={top + p.height * 0.18} y2={top + p.height * 0.28} stroke={LINE} strokeWidth={0.7} strokeLinecap="round" />);
+            g.push(<line key="h2" x1={hx} x2={hx} y1={top + p.height * 0.36} y2={top + p.height * 0.5} stroke={LINE} strokeWidth={0.7} strokeLinecap="round" />);
           } else g.push(<g key="d">{doors(lx, top, p.width, p.height - TOE_KICK)}</g>);
           g.push(<g key="t">{text(lx + p.width / 2, top + p.height * 0.62, label, { size: Math.min(FS, p.width / 7) })}</g>);
           g.push(<g key="ht">{text(lx + p.width / 2, top + p.height * 0.62 + 4.5, f(p.height) + ' tall', { color: '#64748b', size: 2.5 })}</g>);
@@ -356,6 +397,13 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
             const cx = lx + p.width / 2;
             const top = y(COUNTER_HEIGHT);
             g.push(<rect key="bowl" x={cx - Math.min(13, p.width / 2 - 3)} y={top} width={Math.min(26, p.width - 6)} height={8} fill="none" stroke="#64748b" strokeDasharray="1 1" strokeWidth={0.3} />);
+            if (p.shelf !== undefined) {
+              // The shelf on the wall behind the sink, with two brackets under it.
+              const sy = y(p.shelf);
+              g.push(<rect key="shelf" x={lx + 1} y={sy} width={p.width - 2} height={1} fill="#b08d57" stroke={LINE} strokeWidth={0.25} />);
+              for (const bx of [lx + 4, lx + p.width - 4]) g.push(<path key={`br${bx}`} d={`M ${bx} ${sy + 1} v 3 l -2 -3`} fill="none" stroke={LINE} strokeWidth={0.35} />);
+              g.push(<g key="shelft">{text(lx + p.width / 2, sy - 2, `Shelf ${f(p.shelf)}`, { color: '#64748b', size: 2.3 })}</g>);
+            }
             g.push(<path key="fau" d={`M ${cx} ${top} V ${top - 9} Q ${cx} ${top - 12} ${cx + 3} ${top - 12} H ${cx + 6} V ${top - 10}`} fill="none" stroke={LINE} strokeWidth={0.8} strokeLinecap="round" />);
           }
           g.push(<g key="t">{text(lx + p.width / 2, cabTop + cabH * 0.62, label, { size: Math.min(FS, p.width / 7) })}</g>);

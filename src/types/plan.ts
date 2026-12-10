@@ -305,6 +305,12 @@ export interface CabinetPiece {
   width: number;
   height: number;
   label?: string;
+  /** Refrigerator: the side its doors open on (where the handles are). */
+  opens?: 'left' | 'right';
+  /** Microwave cabinet: where the microwave sits in it. */
+  place?: 'left' | 'center' | 'right';
+  /** Sink base: a shelf on the wall behind and above the sink, this high off the floor (inches). */
+  shelf?: number;
 }
 
 /** The Kitchenette wall view's cabinet plan: the sink wall seen straight on. */
