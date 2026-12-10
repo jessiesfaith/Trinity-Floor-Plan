@@ -8,14 +8,17 @@ describe('Kitchenette wall', () => {
     const k = defaultKitchenette();
     expect(k.wallWidth).toBe(93.75);
     for (const row of ['lower', 'upper'] as const) expect(rowFit(k, row).left).toBeGreaterThanOrEqual(0);
-    expect(k.lower.map((x) => x.kind)).toEqual(['sink-base', 'drawers', 'fridge']);
+    expect(k.lower.map((x) => x.kind)).toEqual(['fridge', 'sink-base', 'drawers']);
+    // A small microwave centred over the sink.
+    const at = (row: 'lower' | 'upper', kind: string) => { let x = 0; for (const p of k[row]) { if (p.kind === kind) return x + p.width / 2; x += p.width; } return NaN; };
+    expect(at('upper', 'microwave')).toBeCloseTo(at('lower', 'sink-base'));
   });
 
   it('reports a row that is too long, and moves pieces along a row', () => {
     const k = { ...defaultKitchenette(), lower: [...defaultKitchenette().lower, piece('dishwasher')] };
     expect(rowFit(k, 'lower').left).toBeCloseTo(93.75 - 117.5);
     const moved = movePiece(k, 'lower', k.lower[0].id, 1);
-    expect(moved.lower.map((x) => x.kind).slice(0, 2)).toEqual(['drawers', 'sink-base']);
+    expect(moved.lower.map((x) => x.kind).slice(0, 2)).toEqual(['sink-base', 'fridge']);
     expect(movePiece(k, 'lower', k.lower[0].id, -1)).toBe(k);
   });
 

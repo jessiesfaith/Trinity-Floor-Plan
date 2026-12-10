@@ -259,9 +259,23 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
           return (
             <g key={p.id}>
               <rect x={ux} y={top} width={p.width} height={UPPER_TOP - COUNTER_HEIGHT - BACKSPLASH_GAP} fill="none" stroke="#cbd5e1" strokeDasharray="1.5 1.5" strokeWidth={0.3} />
-              {text(ux + p.width / 2, top + 15, label, { color: '#94a3b8' })}
+              {p.width >= 14 && text(ux + p.width / 2, top + 6, label, { color: '#94a3b8', size: Math.min(FS, p.width / 6) })}
             </g>
           );
+        if (p.kind === 'microwave') {
+          // Hung with its bottom level with the wall cabinets' bottoms.
+          const mt = y(COUNTER_HEIGHT + BACKSPLASH_GAP + p.height);
+          const win = Math.max(4, p.width - 8);
+          return (
+            <g key={p.id}>
+              <rect x={ux} y={mt} width={p.width} height={p.height} fill="#e5e7eb" stroke={LINE} strokeWidth={0.5} rx={0.8} />
+              <rect x={ux + 1.2} y={mt + 1.2} width={win} height={p.height - 2.4} fill="#475569" rx={0.5} />
+              <rect x={ux + win + 2.2} y={mt + 1.2} width={Math.max(1, p.width - win - 3.4)} height={p.height - 2.4} fill="#cbd5e1" />
+              {text(ux + p.width / 2, mt - 3, `${label} ${f(p.width)}`, { size: 2.6 })}
+              {text(ux + p.width / 2, mt + p.height + 3, `${f(p.height)} tall`, { color: '#64748b', size: 2.3 })}
+            </g>
+          );
+        }
         return (
           <g key={p.id}>
             <rect x={ux} y={top} width={p.width} height={p.height} fill={CAB} stroke={LINE} strokeWidth={0.5} />

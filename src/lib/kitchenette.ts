@@ -22,6 +22,8 @@ export const KIND_INFO: Record<CabinetKind, { label: string; row: 'lower' | 'upp
   'open-lower': { label: 'Open space', row: 'lower', width: 12, height: 0 },
   upper: { label: 'Wall cabinet', row: 'upper', width: 30, height: UPPER_TOP - COUNTER_HEIGHT - BACKSPLASH_GAP },
   'upper-short': { label: 'Over-fridge cabinet', row: 'upper', width: 33, height: 15 },
+  // A small countertop-size microwave on the wall, its bottom level with the wall cabinets' bottoms.
+  microwave: { label: 'Microwave (small)', row: 'upper', width: 20, height: 12 },
   'open-upper': { label: 'Open wall', row: 'upper', width: 12, height: 0 },
 };
 
@@ -31,16 +33,17 @@ export const UPPER_KINDS = (Object.keys(KIND_INFO) as CabinetKind[]).filter((k) 
 export const piece = (kind: CabinetKind, width = KIND_INFO[kind].width, height = KIND_INFO[kind].height): CabinetPiece => ({ id: uid('k'), kind, width, height });
 
 /**
- * A starting plan for the suite's kitchenette: its 7'-9¾" top wall (from the floor plan), with a
- * 36" sink base, a 24" drawer base and the office's 33½" refrigerator, and wall cabinets above.
+ * A starting plan for the suite's kitchenette: its 7'-9¾" top wall (from the floor plan), with the
+ * office's 33½" refrigerator on the left, then a 36" sink base and a 24" drawer base; above them a
+ * cabinet over the fridge, a small microwave centred over the sink, and a wall cabinet.
  * The ceiling height is a guess (9') until it is measured.
  */
 export function defaultKitchenette(): Kitchenette {
   return {
     wallWidth: 93.75,
     ceiling: 108,
-    lower: [piece('sink-base'), piece('drawers', 24), piece('fridge')],
-    upper: [piece('upper', 36), piece('upper', 24), piece('upper-short', 33.5)],
+    lower: [piece('fridge'), piece('sink-base'), piece('drawers', 24)],
+    upper: [piece('upper-short', 33.5), piece('open-upper', 8), piece('microwave'), piece('open-upper', 8), piece('upper', 24)],
     notes: '',
   };
 }
