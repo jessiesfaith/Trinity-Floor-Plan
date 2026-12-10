@@ -146,10 +146,10 @@ function RowEditor({ title, row, kinds, k, units }: { title: string; row: Row; k
                 Width
                 <LengthInput className="w-20" value={x.width} units={units} min={1} onCommit={(v) => patchPiece(row, x.id, { width: v })} />
               </label>
-              {(x.kind === 'fridge' || x.kind === 'microwave-cabinet') && (
+              {x.kind === 'fridge' && (
                 <label className="flex items-center gap-1 text-slate-500">
-                  {x.kind === 'fridge' ? 'Opens on' : 'Door opens on'}
-                  <select aria-label="Opens on" value={x.opens ?? (x.kind === 'fridge' || x.place === 'right' ? 'left' : 'right')} className="rounded border border-slate-200 px-1 py-0.5" onChange={(e) => patchPiece(row, x.id, { opens: e.target.value as 'left' | 'right' })}>
+                  Opens on
+                  <select aria-label="Opens on" value={x.opens ?? 'left'} className="rounded border border-slate-200 px-1 py-0.5" onChange={(e) => patchPiece(row, x.id, { opens: e.target.value as 'left' | 'right' })}>
                     <option value="left">Left</option>
                     <option value="right">Right</option>
                   </select>
@@ -340,7 +340,7 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
                   </>
                 ) : (
                   // No room beside the microwave: just one door above it.
-                  doors(ux, top, p.width, p.height - mh - 1.5, true, p.opens ?? (where === 'right' ? 'left' : 'right'))
+                  doors(ux, top, p.width, p.height - mh - 1.5, true, where === 'right' ? 'left' : 'right')
                 )
               )}
               <rect x={mx} y={my} width={mw} height={mh} fill="#e5e7eb" stroke={LINE} strokeWidth={0.4} rx={0.6} />

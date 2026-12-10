@@ -305,7 +305,7 @@ export interface CabinetPiece {
   width: number;
   height: number;
   label?: string;
-  /** Refrigerator, or the door above the microwave in a microwave cabinet: the side it opens on (where the handle is). */
+  /** Refrigerator: the side its doors open on (where the handles are). */
   opens?: 'left' | 'right';
   /** Microwave cabinet: where the microwave sits in it. */
   place?: 'left' | 'center' | 'right';

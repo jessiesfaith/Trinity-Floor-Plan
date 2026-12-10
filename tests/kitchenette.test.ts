@@ -18,7 +18,6 @@ describe('Kitchenette wall', () => {
     // The coffee maker's spot is on the counter over the drawer base.
     expect(k.lower.filter((x) => x.coffeeMaker).map((x) => x.kind)).toEqual(['drawers']);
     expect(k.upper.find((x) => x.kind === 'microwave-cabinet')!.place).toBe('right');
-    expect(k.upper.find((x) => x.kind === 'microwave-cabinet')!.opens).toBe('right');
     // The microwave's section sits over the sink, at its right end.
     const span = (row: 'lower' | 'upper', kind: string) => { let x = 0; for (const p of k[row]) { if (p.kind === kind) return [x, x + p.width]; x += p.width; } return [NaN, NaN]; };
     expect(span('upper', 'microwave-cabinet')[0]).toBeGreaterThanOrEqual(span('lower', 'sink-base')[0]);
