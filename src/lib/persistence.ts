@@ -5,6 +5,7 @@ import { isWallsLayout, withOffice1Suggestion } from './wallsLayout';
 import { repairSizesLayout } from './updateFloorPlan';
 import { renumberDuplicates } from './cubicleNumbers';
 import { refreshSwingSpace } from './swingSpaceLayout';
+import { parseKitchenette } from './kitchenette';
 import { TRINITY_ADDRESS, isTrinityProject, trinityInventory, upgradeInventory } from './inventory';
 import type { Project } from '@/types/plan';
 import { DEFAULT_LAYERS, DEFAULT_SETTINGS } from './sampleProject';
@@ -92,6 +93,7 @@ export function parseProject(text: string): Project {
     checklist: Array.isArray(p.checklist)
       ? p.checklist.filter((x) => x && typeof x.id === 'string').map((x) => ({ id: x.id, text: String(x.text ?? ''), done: !!x.done }))
       : undefined,
+    kitchenette: parseKitchenette(p.kitchenette),
     settings: { ...DEFAULT_SETTINGS, ...(p.settings ?? {}) },
     layers,
     background: bg,

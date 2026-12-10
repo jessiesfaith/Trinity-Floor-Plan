@@ -25,6 +25,7 @@ import LeftSidebar from './LeftSidebar';
 import PropertiesPanel from './PropertiesPanel';
 import PlanCanvas from './canvas/PlanCanvas';
 import { ChecklistView } from './ChecklistView';
+import { KitchenetteView } from './KitchenetteView';
 import { nameForNew } from '@/lib/cubicleNumbers';
 import { OnlineButton, OnlineChoiceBar, useOnlineSync } from './OnlineSync';
 import { CubicleCountBox, CubicleFurnitureBox, InventoryLegend, PlanHeader, WallCountBox } from './InventoryLegend';
@@ -47,7 +48,8 @@ export default function Planner() {
   // On narrow screens (below 1024px) the side panels fold away and open over the plan.
   const [leftOpen, setLeftOpen] = useState(false);
   const [rightOpen, setRightOpen] = useState(false);
-  const [checklistOpen, setChecklistOpen] = useState(false);
+  // A full-page view over the plan: the checklist or the kitchenette wall.
+  const [pageView, setPageView] = useState<null | 'checklist' | 'kitchen'>(null);
   const viewCenter = useRef<() => Pt>(() => ({ x: 0, y: 0 }));
   const st = usePlanStore.getState;
   // Saving safely alongside other tabs: never write over a plan saved elsewhere since this tab
@@ -207,7 +209,7 @@ export default function Planner() {
   const scenario = activeScenario(project);
   const inWalls = isWallsLayout(scenario);
   const layoutTab = inWalls ? 'walls' : isSizesLayout(scenario) ? 'sizes' : isOldOfficeLayout(scenario) ? 'old' : isSwingSpaceLayout(scenario) ? 'swing' : 'plan';
-  const currentTab = checklistOpen ? 'checklist' : layoutTab;
+  const currentTab = pageView ?? layoutTab;
   const wallCount = (key: string) => scenario.objects.filter((o) => o.kind === 'furniture' && o.inventoryItem === key).length;
   const owned = (key: string) => project.inventory?.find((x) => inventoryKey(x) === key)?.qty;
   const deferredObjects = useDeferredValue(scenario.objects);
@@ -353,18 +355,18 @@ export default function Planner() {
                 onChange={(e) => {
                   const v = e.target.value;
                   if (v.startsWith('layout:')) {
-                    setChecklistOpen(false);
+                    setPageView(null);
                     st().switchScenario(v.slice('layout:'.length));
                     return;
                   }
                   const t = v as typeof currentTab;
                   if (t === currentTab) return;
-                  if (t === 'checklist') {
-                    setChecklistOpen(true);
+                  if (t === 'checklist' || t === 'kitchen') {
+                    setPageView(t);
                     st().select([]);
                     return;
                   }
-                  setChecklistOpen(false);
+                  setPageView(null);
                   if (t === layoutTab) return;
                   st().commit((p) => (t === 'walls' ? openCubicleWalls(p) : t === 'sizes' ? openCubicleSizes(p) : t === 'old' ? openOldOffice(p) : t === 'swing' ? openSwingSpace(p) : openFloorPlan(p)));
                   st().select([]);
@@ -382,6 +384,7 @@ export default function Planner() {
                 <optgroup label="New suite">
                   <option value="walls">Cubicle walls</option>
                   <option value="sizes">Cubicle sizes</option>
+                  <option value="kitchen">Kitchenette wall</option>
                   <option value="checklist">Checklist</option>
                 </optgroup>
                 <optgroup label="Other spaces">
@@ -433,7 +436,8 @@ export default function Planner() {
             <CubicleCountBox />
             <CubicleFurnitureBox />
             <InventoryLegend />
-            {checklistOpen && <ChecklistView />}
+            {pageView === 'checklist' && <ChecklistView />}
+            {pageView === 'kitchen' && <KitchenetteView />}
           </div>
         </main>
         <aside className={`${rightOpen ? 'absolute inset-y-0 right-0 z-30 flex max-w-[85vw] shadow-xl' : 'hidden'} w-80 shrink-0 flex-col border-l border-slate-200 bg-white lg:static lg:flex lg:shadow-none`}>

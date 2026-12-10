@@ -296,6 +296,28 @@ export interface ChecklistItem {
   done: boolean;
 }
 
+export type CabinetKind = 'sink-base' | 'base' | 'drawers' | 'dishwasher' | 'fridge' | 'tall' | 'open-lower' | 'upper' | 'upper-short' | 'open-upper';
+
+/** One cabinet, appliance or open space along the kitchenette wall (inches). */
+export interface CabinetPiece {
+  id: string;
+  kind: CabinetKind;
+  width: number;
+  height: number;
+  label?: string;
+}
+
+/** The Kitchenette wall view's cabinet plan: the sink wall seen straight on. */
+export interface Kitchenette {
+  wallWidth: number;
+  ceiling: number;
+  /** Left to right along the floor. */
+  lower: CabinetPiece[];
+  /** Left to right along the wall, hung from the common top line. */
+  upper: CabinetPiece[];
+  notes: string;
+}
+
 export interface Project {
   schema: 'trinity-floor-plan';
   version: 1;
@@ -308,6 +330,8 @@ export interface Project {
   showInventory?: boolean;
   /** The Checklist tab's items, in order. */
   checklist?: ChecklistItem[];
+  /** The Kitchenette wall view's cabinet plan (a starting plan is shown until it is changed). */
+  kitchenette?: Kitchenette;
   settings: PlanSettings;
   layers: LayerState[];
   background?: Background;
