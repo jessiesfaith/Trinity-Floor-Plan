@@ -1,5 +1,6 @@
 'use client';
 
+import { Copy } from 'lucide-react';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import type { FurnitureTemplate, Pt } from '@/types/plan';
 import { activeScenario, usePlanStore } from '@/store/usePlanStore';
@@ -399,7 +400,16 @@ export default function Planner() {
                 </span>
               </span>
             )}
-            <span className="font-semibold text-navy">{scenario.name}</span>
+            {/* The layout's name is in the View dropdown; here a floor plan layout can be copied to try changes on. */}
+            {currentTab === 'plan' && (
+              <button
+                className="flex shrink-0 items-center gap-1 rounded border border-teal px-2 py-0.5 font-semibold text-teal hover:bg-teal hover:text-white"
+                title={`Make a copy of "${scenario.name}" to change; the original stays as it is`}
+                onClick={() => st().duplicateScenario()}
+              >
+                <Copy className="h-3.5 w-3.5" /> Make a copy
+              </button>
+            )}
             <span className="text-slate-400">r{scenario.revision}</span>
             <span className="text-slate-300">|</span>
             <span>{capacity.totalWorkstations} workstations · {capacity.totalSeats} seats</span>

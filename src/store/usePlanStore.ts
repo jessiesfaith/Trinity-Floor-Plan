@@ -114,6 +114,14 @@ export function expandGroups(objects: PlanObject[], ids: string[]): string[] {
   return Array.from(new Set([...ids, ...objects.filter((o) => o.groupId && groups.has(o.groupId)).map((o) => o.id)]));
 }
 
+/** "Name (copy)", or "Name (copy 2)", "(copy 3)"... when that is taken. */
+function copyName(name: string, taken: string[]): string {
+  if (!taken.includes(`${name} (copy)`)) return `${name} (copy)`;
+  let n = 2;
+  while (taken.includes(`${name} (copy ${n})`)) n++;
+  return `${name} (copy ${n})`;
+}
+
 export const usePlanStore = create<PlanState>((set, get) => ({
   project: createBlankProject(),
   past: [],
@@ -269,7 +277,7 @@ export const usePlanStore = create<PlanState>((set, get) => ({
     const copy: Scenario = {
       ...structuredClone(src),
       id: uid('s'),
-      name: name ?? `${src.name} (copy)`,
+      name: name ?? copyName(src.name, get().project.scenarios.map((s) => s.name)),
       // A copy of a floor plan layout keeps its own walls, rooms and doors (Update floor plan skips it).
       ...(src.purpose ? {} : { ownPlan: true }),
       revision: 1,
