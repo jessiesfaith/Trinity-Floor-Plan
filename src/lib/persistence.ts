@@ -96,7 +96,8 @@ export function parseProject(text: string): Project {
     layers,
     background: bg,
     // A Swing space tab saved from an older sketch is redrawn (keeping what was added to it).
-    scenarios: p.scenarios.map((s) => renumberDuplicates(isWallsLayout(s) ? withOffice1Suggestion(s) : refreshSwingSpace(repairSizesLayout(s)))),
+    // Copies made with Duplicate before copies were marked (named "... (copy)") keep their own plan.
+    scenarios: p.scenarios.map((s) => (!s.purpose && !s.ownPlan && /\(copy\)\s*$/.test(s.name) ? { ...s, ownPlan: true } : s)).map((s) => renumberDuplicates(isWallsLayout(s) ? withOffice1Suggestion(s) : refreshSwingSpace(repairSizesLayout(s)))),
     activeScenarioId: p.scenarios.some((s) => s.id === p.activeScenarioId) ? p.activeScenarioId! : p.scenarios[0].id,
     customTemplates: p.customTemplates ?? [],
     employees: p.employees ?? [],

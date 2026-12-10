@@ -9,7 +9,7 @@ import { usePlanStore, type Tool } from '@/store/usePlanStore';
 import { Button } from './ui/button';
 import { parseProject, ProjectParseError } from '@/lib/persistence';
 import { createBlankProject, createSampleProject } from '@/lib/sampleProject';
-import { floorPlanIsOutdated, updateFloorPlan } from '@/lib/updateFloorPlan';
+import { floorPlanIsOutdated, floorPlanLayoutCount, updateFloorPlan } from '@/lib/updateFloorPlan';
 
 const TOOLS: { tool: Tool; icon: typeof Hand; label: string; key: string }[] = [
   { tool: 'select', icon: MousePointer2, label: 'Select', key: 'V' },
@@ -90,11 +90,14 @@ export default function Toolbar({ onSave }: { onSave: () => void }) {
           variant="toolbar"
           title="Replace the walls, rooms and doors with the latest floor plan, keeping your cubicles, furniture, aisles and notes"
           onClick={() => {
-            const n = st().project.scenarios.filter((s) => s.purpose !== 'cubicle-sizes' && s.purpose !== 'old-office' && s.purpose !== 'swing-space').length;
+            const n = floorPlanLayoutCount(st().project);
+            const copies = st().project.scenarios.filter((s) => s.ownPlan).length;
             const ok = confirm(
               `Update to the latest floor plan?
 
-The walls, rooms and doors in all ${n} layouts will be replaced with the current plan. Your cubicles, desks, furniture, aisles and notes stay where they are. Anything that now overlaps a wall will show up under Warnings.
+The walls, rooms and doors in all ${n} layouts will be replaced with the current plan. Your cubicles, desks, furniture, aisles and notes stay where they are. Anything that now overlaps a wall will show up under Warnings.${copies ? `
+
+Your ${copies === 1 ? 'copied layout keeps its' : `${copies} copied layouts keep their`} own walls, rooms and doors.` : ''}
 
 You can undo this with Ctrl+Z.`,
             );

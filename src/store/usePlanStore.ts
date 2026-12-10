@@ -270,6 +270,8 @@ export const usePlanStore = create<PlanState>((set, get) => ({
       ...structuredClone(src),
       id: uid('s'),
       name: name ?? `${src.name} (copy)`,
+      // A copy of a floor plan layout keeps its own walls, rooms and doors (Update floor plan skips it).
+      ...(src.purpose ? {} : { ownPlan: true }),
       revision: 1,
       createdAt: now,
       updatedAt: now,

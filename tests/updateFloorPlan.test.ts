@@ -100,3 +100,32 @@ describe('floorPlanIsOutdated', () => {
     expect(floorPlanIsOutdated(createBlankProject())).toBe(false);
   });
 });
+
+describe('Copied layouts', () => {
+  it('Update floor plan leaves a copied layout\'s own walls alone', async () => {
+    const { createSampleProject } = await import('@/lib/sampleProject');
+    const { updateFloorPlan, floorPlanIsOutdated, floorPlanLayoutCount } = await import('@/lib/updateFloorPlan');
+    const { usePlanStore } = await import('@/store/usePlanStore');
+    usePlanStore.getState().loadProject(createSampleProject());
+    usePlanStore.getState().duplicateScenario();
+    const p0 = usePlanStore.getState().project;
+    const copy = p0.scenarios.find((s) => s.id === p0.activeScenarioId)!;
+    expect(copy.ownPlan).toBe(true);
+    // Move a wall in the copy: the project is not "outdated" and updating keeps the change.
+    const moved = { ...copy, objects: copy.objects.map((o) => (o.kind === 'wall' ? { ...o, a: { x: o.a.x + 24, y: o.a.y } } : o)) };
+    const p = { ...p0, scenarios: p0.scenarios.map((s) => (s.id === copy.id ? moved : s)) };
+    expect(floorPlanIsOutdated(p)).toBe(floorPlanIsOutdated(createSampleProject()));
+    expect(updateFloorPlan(p).project.scenarios.find((s) => s.id === copy.id)).toBe(moved);
+    expect(floorPlanLayoutCount(p)).toBe(p.scenarios.length - 1);
+  });
+
+  it('marks copies saved before copies were marked', async () => {
+    const { createSampleProject } = await import('@/lib/sampleProject');
+    const { parseProject, serializeProject } = await import('@/lib/persistence');
+    const p = createSampleProject();
+    const old = { ...structuredClone(p.scenarios[0]), id: 'old-copy', name: `${p.scenarios[0].name} (copy)` };
+    const back = parseProject(serializeProject({ ...p, scenarios: [...p.scenarios, old] }));
+    expect(back.scenarios.find((s) => s.id === 'old-copy')!.ownPlan).toBe(true);
+    expect(back.scenarios[0].ownPlan).toBeUndefined();
+  });
+});

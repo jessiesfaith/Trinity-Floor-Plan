@@ -232,6 +232,8 @@ export interface Scenario {
   purpose?: 'cubicle-walls' | 'cubicle-sizes' | 'old-office' | 'swing-space';
   /** Version of a generated drawing (the Old office tab), so Update floor plan can redraw older copies. */
   layoutVersion?: number;
+  /** A copy made with "Duplicate current": its walls, rooms and doors are its own, so Update floor plan leaves it alone. */
+  ownPlan?: boolean;
   /** For the walls layout: the floor plan layout it was made from. */
   sourceId?: string;
   /** For the walls layout: the suggested Office 1 furniture has been placed once. */

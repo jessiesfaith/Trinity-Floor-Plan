@@ -8,8 +8,14 @@ import { isSizesLayout, sampleCubicles } from './sizesLayout';
 import { isOldOfficeLayout, oldOfficeIsOutdated, refreshOldOffice } from './oldOfficeLayout';
 import { isSwingSpaceLayout, refreshSwingSpace, swingSpaceIsOutdated } from './swingSpaceLayout';
 
-/** Layouts with no Trinity suite in them (sample cubicles, the old office, the swing space): never updated. */
-const notSuite = (s: Scenario) => isSizesLayout(s) || isOldOfficeLayout(s) || isSwingSpaceLayout(s);
+/**
+ * Layouts Update floor plan never touches: those with no Trinity suite in them (sample cubicles,
+ * the old office, the swing space) and copies made to change the plan itself (ownPlan).
+ */
+const notSuite = (s: Scenario) => isSizesLayout(s) || isOldOfficeLayout(s) || isSwingSpaceLayout(s) || !!s.ownPlan;
+
+/** How many layouts Update floor plan would redraw. */
+export const floorPlanLayoutCount = (p: Project) => p.scenarios.filter((s) => !notSuite(s)).length;
 
 /**
  * True when an object belongs to the floor plan itself rather than to the user's layout:
@@ -74,7 +80,7 @@ export function updateFloorPlan(project: Project): FloorPlanUpdate {
   const scenarios = project.scenarios.map((s) => {
     if (isOldOfficeLayout(s)) return refreshOldOffice(s); // its own drawing, redrawn when it changes
     if (isSwingSpaceLayout(s)) return refreshSwingSpace(s);
-    if (notSuite(s)) return s; // sample cubicles: no Trinity suite
+    if (notSuite(s)) return s; // sample cubicles (no Trinity suite) or a copy with its own plan
     const base = structuredClone(starter) as PlanObject[];
     const newRoomId = new Map(base.filter((o) => o.kind === 'room').map((r) => [r.name, r.id]));
     const oldRoomName = new Map(s.objects.filter((o) => o.kind === 'room').map((r) => [r.id, r.name]));
