@@ -59,7 +59,7 @@ export function defaultKitchenette(): Kitchenette {
     lower: [{ ...piece('fridge'), opens: 'right' }, { ...piece('drawers', 24), coffeeMaker: true }, { ...piece('sink-base'), shelf: SINK_SHELF }],
     upperTop: TALL_UPPER_TOP,
     // A 39¼" wall cabinet with a pair of doors, then the microwave with one door above it, over the sink.
-    upper: [piece('upper-short', 33.5), piece('upper', 39.25), { ...piece('microwave-cabinet', 20.75), place: 'right' }],
+    upper: [piece('upper-short', 33.5), piece('upper', 39.25), { ...piece('microwave-cabinet', 20.75), place: 'right', microwaveOpens: 'left' }],
     notes: '',
   };
 }
@@ -107,7 +107,7 @@ export function parseKitchenette(raw: unknown): Kitchenette | undefined {
     Array.isArray(list)
       ? list
           .filter((x): x is CabinetPiece => !!x && typeof x.id === 'string' && KINDS.has(x.kind) && KIND_INFO[x.kind as CabinetKind].row === want)
-          .map((x) => ({ id: x.id, kind: x.kind, width: num(x.width, KIND_INFO[x.kind].width), height: num(x.height, KIND_INFO[x.kind].height), ...(x.label ? { label: String(x.label) } : {}), ...(x.opens === 'left' || x.opens === 'right' ? { opens: x.opens } : {}), ...(x.place === 'left' || x.place === 'center' || x.place === 'right' ? { place: x.place } : {}), ...(typeof x.shelf === 'number' && Number.isFinite(x.shelf) ? { shelf: x.shelf } : {}), ...(x.coffeeMaker === true ? { coffeeMaker: true } : {}) }))
+          .map((x) => ({ id: x.id, kind: x.kind, width: num(x.width, KIND_INFO[x.kind].width), height: num(x.height, KIND_INFO[x.kind].height), ...(x.label ? { label: String(x.label) } : {}), ...(x.opens === 'left' || x.opens === 'right' ? { opens: x.opens } : {}), ...(x.place === 'left' || x.place === 'center' || x.place === 'right' ? { place: x.place } : {}), ...(x.microwaveOpens === 'left' || x.microwaveOpens === 'right' ? { microwaveOpens: x.microwaveOpens } : {}), ...(typeof x.shelf === 'number' && Number.isFinite(x.shelf) ? { shelf: x.shelf } : {}), ...(x.coffeeMaker === true ? { coffeeMaker: true } : {}) }))
       : [];
   const d = defaultKitchenette();
   return { wallWidth: num(r.wallWidth, d.wallWidth), ceiling: num(r.ceiling, d.ceiling), ...(typeof r.upperTop === 'number' && r.upperTop > 0 ? { upperTop: r.upperTop } : {}), lower: row(r.lower, 'lower'), upper: row(r.upper, 'upper'), notes: typeof r.notes === 'string' ? r.notes : '' };

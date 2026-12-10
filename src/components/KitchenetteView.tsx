@@ -169,6 +169,15 @@ function RowEditor({ title, row, kinds, k, units }: { title: string; row: Row; k
                   Coffee maker on top
                 </label>
               )}
+              {(x.kind === 'microwave' || x.kind === 'microwave-cabinet') && (
+                <label className="flex items-center gap-1 text-slate-500">
+                  Microwave opens from
+                  <select aria-label="Microwave opens from" value={x.microwaveOpens ?? 'right'} className="rounded border border-slate-200 px-1 py-0.5" onChange={(e) => patchPiece(row, x.id, { microwaveOpens: e.target.value as 'left' | 'right' })}>
+                    <option value="left">Left</option>
+                    <option value="right">Right</option>
+                  </select>
+                </label>
+              )}
               {x.kind === 'microwave-cabinet' && (
                 <label className="flex items-center gap-1 text-slate-500">
                   Microwave
@@ -344,8 +353,9 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
                 )
               )}
               <rect x={mx} y={my} width={mw} height={mh} fill="#e5e7eb" stroke={LINE} strokeWidth={0.4} rx={0.6} />
-              <rect x={mx + 1} y={my + 1} width={mw - 6} height={mh - 2} fill="#475569" rx={0.4} />
-              <rect x={mx + mw - 4} y={my + 1} width={3} height={mh - 2} fill="#cbd5e1" />
+              {/* Window and control panel: the controls are on the side the door opens from. */}
+              <rect x={p.microwaveOpens === 'left' ? mx + 5 : mx + 1} y={my + 1} width={mw - 6} height={mh - 2} fill="#475569" rx={0.4} />
+              <rect x={p.microwaveOpens === 'left' ? mx + 1 : mx + mw - 4} y={my + 1} width={3} height={mh - 2} fill="#cbd5e1" />
               {(() => {
                 // The name stacked on two lines, one either side of the shelf line, so the shelf shows.
                 const mid = top + (p.height - mh - 1.5) / 2;
@@ -370,8 +380,8 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
           return (
             <g key={p.id}>
               <rect x={ux} y={mt} width={p.width} height={p.height} fill="#e5e7eb" stroke={LINE} strokeWidth={0.5} rx={0.8} />
-              <rect x={ux + 1.2} y={mt + 1.2} width={win} height={p.height - 2.4} fill="#475569" rx={0.5} />
-              <rect x={ux + win + 2.2} y={mt + 1.2} width={Math.max(1, p.width - win - 3.4)} height={p.height - 2.4} fill="#cbd5e1" />
+              <rect x={p.microwaveOpens === 'left' ? ux + p.width - 1.2 - win : ux + 1.2} y={mt + 1.2} width={win} height={p.height - 2.4} fill="#475569" rx={0.5} />
+              <rect x={p.microwaveOpens === 'left' ? ux + 1.2 : ux + win + 2.2} y={mt + 1.2} width={Math.max(1, p.width - win - 3.4)} height={p.height - 2.4} fill="#cbd5e1" />
               {text(ux + p.width / 2, mt - 3, `${label} ${f(p.width)}`, { size: 2.6 })}
               {text(ux + p.width / 2, mt + p.height + 3, `${f(p.height)} tall`, { color: '#64748b', size: 2.3 })}
             </g>

@@ -307,6 +307,8 @@ export interface CabinetPiece {
   label?: string;
   /** Refrigerator: the side its doors open on (where the handles are). */
   opens?: 'left' | 'right';
+  /** Microwave, or the microwave in a microwave cabinet: the side its door opens from (the controls are on that side). */
+  microwaveOpens?: 'left' | 'right';
   /** Microwave cabinet: where the microwave sits in it. */
   place?: 'left' | 'center' | 'right';
   /** Sink base: a shelf on the wall behind and above the sink, this high off the floor (inches). */
