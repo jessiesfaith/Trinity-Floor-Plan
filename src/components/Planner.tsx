@@ -342,15 +342,21 @@ export default function Planner() {
             <button className="rounded border border-slate-300 px-1.5 lg:hidden" onClick={() => { setLeftOpen((o) => !o); setRightOpen(false); }}>
               {leftOpen ? 'Close' : 'Library'}
             </button>
-            {/* View picker: the floor plan, its cubicle walls, sample cubicle sizes, the old office, the swing space, or the checklist */}
+            {/* View picker: every floor plan layout (copies included), the cubicle walls, sample cubicle sizes, the checklist, the old office or the swing space */}
             <label className="flex shrink-0 items-center gap-1 font-semibold text-slate-600">
               View
               <select
                 aria-label="View"
-                value={currentTab}
-                className="cursor-pointer rounded border border-navy bg-navy px-2 py-0.5 font-semibold text-white"
+                value={currentTab === 'plan' ? `layout:${scenario.id}` : currentTab}
+                className="max-w-[16rem] cursor-pointer truncate rounded border border-navy bg-navy px-2 py-0.5 font-semibold text-white"
                 onChange={(e) => {
-                  const t = e.target.value as typeof currentTab | 'swing';
+                  const v = e.target.value;
+                  if (v.startsWith('layout:')) {
+                    setChecklistOpen(false);
+                    st().switchScenario(v.slice('layout:'.length));
+                    return;
+                  }
+                  const t = v as typeof currentTab;
                   if (t === currentTab) return;
                   if (t === 'checklist') {
                     setChecklistOpen(true);
@@ -363,8 +369,16 @@ export default function Planner() {
                   st().select([]);
                 }}
               >
+                <optgroup label="Floor plans">
+                  {project.scenarios
+                    .filter((s) => !s.purpose && !isWallsLayout(s))
+                    .map((s) => (
+                      <option key={s.id} value={`layout:${s.id}`}>
+                        {s.name}
+                      </option>
+                    ))}
+                </optgroup>
                 <optgroup label="New suite">
-                  <option value="plan">Floor plan</option>
                   <option value="walls">Cubicle walls</option>
                   <option value="sizes">Cubicle sizes</option>
                   <option value="checklist">Checklist</option>
