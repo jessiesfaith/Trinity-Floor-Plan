@@ -9,9 +9,10 @@ describe('Kitchenette wall', () => {
     expect(k.wallWidth).toBe(93.75);
     for (const row of ['lower', 'upper'] as const) expect(rowFit(k, row).left).toBeGreaterThanOrEqual(0);
     expect(k.lower.map((x) => x.kind)).toEqual(['fridge', 'sink-base', 'drawers']);
-    // A small microwave centred over the sink.
+    // A cabinet built around the small microwave, centred over the sink.
     const at = (row: 'lower' | 'upper', kind: string) => { let x = 0; for (const p of k[row]) { if (p.kind === kind) return x + p.width / 2; x += p.width; } return NaN; };
-    expect(at('upper', 'microwave')).toBeCloseTo(at('lower', 'sink-base'));
+    expect(at('upper', 'microwave-cabinet')).toBeCloseTo(at('lower', 'sink-base'));
+    expect(k.upper.map((x) => x.kind)).toEqual(['upper-short', 'microwave-cabinet', 'upper']);
   });
 
   it('reports a row that is too long, and moves pieces along a row', () => {

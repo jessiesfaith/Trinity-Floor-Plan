@@ -24,18 +24,25 @@ export const KIND_INFO: Record<CabinetKind, { label: string; row: 'lower' | 'upp
   'upper-short': { label: 'Over-fridge cabinet', row: 'upper', width: 33, height: 15 },
   // A small countertop-size microwave on the wall, its bottom level with the wall cabinets' bottoms.
   microwave: { label: 'Microwave (small)', row: 'upper', width: 20, height: 12 },
+  // A wall cabinet built around the small microwave: the microwave in a cubby at the bottom,
+  // narrow doors either side of it and doors across the top.
+  'microwave-cabinet': { label: 'Microwave cabinet', row: 'upper', width: 36, height: UPPER_TOP - COUNTER_HEIGHT - BACKSPLASH_GAP },
   'open-upper': { label: 'Open wall', row: 'upper', width: 12, height: 0 },
 };
 
 export const LOWER_KINDS = (Object.keys(KIND_INFO) as CabinetKind[]).filter((k) => KIND_INFO[k].row === 'lower');
 export const UPPER_KINDS = (Object.keys(KIND_INFO) as CabinetKind[]).filter((k) => KIND_INFO[k].row === 'upper');
 
+/** The small microwave's size (inches), as drawn in a microwave cabinet. */
+export const MICROWAVE = { width: 20, height: 12 };
+
 export const piece = (kind: CabinetKind, width = KIND_INFO[kind].width, height = KIND_INFO[kind].height): CabinetPiece => ({ id: uid('k'), kind, width, height });
 
 /**
  * A starting plan for the suite's kitchenette: its 7'-9¾" top wall (from the floor plan), with the
  * office's 33½" refrigerator on the left, then a 36" sink base and a 24" drawer base; above them a
- * cabinet over the fridge, a small microwave centred over the sink, and a wall cabinet.
+ * cabinet over the fridge, a 36" microwave cabinet over the sink (the small microwave in a cubby with
+ * cabinets around it), and a wall cabinet.
  * The ceiling height is a guess (9') until it is measured.
  */
 export function defaultKitchenette(): Kitchenette {
@@ -43,7 +50,7 @@ export function defaultKitchenette(): Kitchenette {
     wallWidth: 93.75,
     ceiling: 108,
     lower: [piece('fridge'), piece('sink-base'), piece('drawers', 24)],
-    upper: [piece('upper-short', 33.5), piece('open-upper', 8), piece('microwave'), piece('open-upper', 8), piece('upper', 24)],
+    upper: [piece('upper-short', 33.5), piece('microwave-cabinet'), piece('upper', 24)],
     notes: '',
   };
 }

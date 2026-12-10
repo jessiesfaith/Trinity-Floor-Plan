@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, Plus, Printer, RotateCcw, Trash2 } from 'lucide-react';
 import { usePlanStore } from '@/store/usePlanStore';
 import type { CabinetKind, CabinetPiece, DisplayUnits, Kitchenette } from '@/types/plan';
-import { BACKSPLASH_GAP, COUNTER_HEIGHT, KIND_INFO, LOWER_KINDS, TOE_KICK, UPPER_KINDS, UPPER_TOP, defaultKitchenette, movePiece, piece, rowFit, updateKitchenette } from '@/lib/kitchenette';
+import { BACKSPLASH_GAP, COUNTER_HEIGHT, KIND_INFO, MICROWAVE, LOWER_KINDS, TOE_KICK, UPPER_KINDS, UPPER_TOP, defaultKitchenette, movePiece, piece, rowFit, updateKitchenette } from '@/lib/kitchenette';
 import { formatLength } from '@/lib/units';
 import { LengthInput } from './LengthInput';
 
@@ -262,6 +262,27 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
               {p.width >= 14 && text(ux + p.width / 2, top + 6, label, { color: '#94a3b8', size: Math.min(FS, p.width / 6) })}
             </g>
           );
+        if (p.kind === 'microwave-cabinet') {
+          // Cabinet box with the microwave in a cubby at the bottom, side doors beside it, doors above.
+          const mw = Math.min(MICROWAVE.width, p.width - 4);
+          const mh = Math.min(MICROWAVE.height, p.height - 6);
+          const mx = ux + (p.width - mw) / 2;
+          const my = top + p.height - mh - 0.75;
+          const side = (p.width - mw) / 2;
+          return (
+            <g key={p.id}>
+              <rect x={ux} y={top} width={p.width} height={p.height} fill={CAB} stroke={LINE} strokeWidth={0.5} />
+              {doors(ux, top, p.width, p.height - mh - 1.5, true)}
+              {side >= 3 && doors(ux, my - 0.75, side, mh + 1.5, true)}
+              {side >= 3 && doors(mx + mw, my - 0.75, side, mh + 1.5, true)}
+              <rect x={mx} y={my} width={mw} height={mh} fill="#e5e7eb" stroke={LINE} strokeWidth={0.4} rx={0.6} />
+              <rect x={mx + 1} y={my + 1} width={mw - 6} height={mh - 2} fill="#475569" rx={0.4} />
+              <rect x={mx + mw - 4} y={my + 1} width={3} height={mh - 2} fill="#cbd5e1" />
+              {text(ux + p.width / 2, top + (p.height - mh) / 2, label, { size: Math.min(FS, p.width / 9) })}
+              {text(ux + p.width / 2, top - 3, f(p.width), { color: '#c04848', size: 2.8 })}
+            </g>
+          );
+        }
         if (p.kind === 'microwave') {
           // Hung with its bottom level with the wall cabinets' bottoms.
           const mt = y(COUNTER_HEIGHT + BACKSPLASH_GAP + p.height);

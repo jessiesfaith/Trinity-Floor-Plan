@@ -296,7 +296,7 @@ export interface ChecklistItem {
   done: boolean;
 }
 
-export type CabinetKind = 'sink-base' | 'base' | 'drawers' | 'dishwasher' | 'fridge' | 'tall' | 'open-lower' | 'upper' | 'upper-short' | 'microwave' | 'open-upper';
+export type CabinetKind = 'sink-base' | 'base' | 'drawers' | 'dishwasher' | 'fridge' | 'tall' | 'open-lower' | 'upper' | 'upper-short' | 'microwave' | 'microwave-cabinet' | 'open-upper';
 
 /** One cabinet, appliance or open space along the kitchenette wall (inches). */
 export interface CabinetPiece {
