@@ -346,7 +346,19 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
               <rect x={mx} y={my} width={mw} height={mh} fill="#e5e7eb" stroke={LINE} strokeWidth={0.4} rx={0.6} />
               <rect x={mx + 1} y={my + 1} width={mw - 6} height={mh - 2} fill="#475569" rx={0.4} />
               <rect x={mx + mw - 4} y={my + 1} width={3} height={mh - 2} fill="#cbd5e1" />
-              {text(ux + p.width / 2, top + (p.height - mh) / 2, label, { size: Math.min(FS, p.width / 9) })}
+              {(() => {
+                // The name stacked on two lines, one either side of the shelf line, so the shelf shows.
+                const mid = top + (p.height - mh - 1.5) / 2;
+                const i = label.indexOf(' ');
+                const [l1, l2] = i > 0 ? [label.slice(0, i), label.slice(i + 1)] : [label, ''];
+                const size = Math.min(FS, p.width / 6.5);
+                return (
+                  <>
+                    {text(ux + p.width / 2, mid - size, l1, { size })}
+                    {l2 && text(ux + p.width / 2, mid + size, l2, { size })}
+                  </>
+                );
+              })()}
               {text(ux + p.width / 2, top - 3, f(p.width), { color: '#c04848', size: 2.8 })}
             </g>
           );
