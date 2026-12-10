@@ -59,7 +59,7 @@ export function defaultKitchenette(): Kitchenette {
     lower: [{ ...piece('fridge'), opens: 'right' }, { ...piece('drawers', 24), coffeeMaker: true }, { ...piece('sink-base'), shelf: SINK_SHELF }],
     upperTop: TALL_UPPER_TOP,
     // A 39¼" wall cabinet with a pair of doors, then the microwave with one door above it, over the sink.
-    upper: [piece('upper-short', 33.5), piece('upper', 39.25), { ...piece('microwave-cabinet', 20.75), place: 'right' }],
+    upper: [piece('upper-short', 33.5), piece('upper', 39.25), { ...piece('microwave-cabinet', 20.75), place: 'right', opens: 'right' }],
     notes: '',
   };
 }
