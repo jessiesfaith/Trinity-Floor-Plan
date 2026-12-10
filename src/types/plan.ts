@@ -319,6 +319,8 @@ export interface CabinetPiece {
 export interface Kitchenette {
   wallWidth: number;
   ceiling: number;
+  /** Height of the wall cabinets' tops off the floor (inches); 7' when not set (plans saved before it could change). */
+  upperTop?: number;
   /** Left to right along the floor. */
   lower: CabinetPiece[];
   /** Left to right along the wall, hung from the common top line. */

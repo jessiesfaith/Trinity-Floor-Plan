@@ -18,8 +18,13 @@ describe('Kitchenette wall', () => {
     // The coffee maker's spot is on the counter over the drawer base.
     expect(k.lower.filter((x) => x.coffeeMaker).map((x) => x.kind)).toEqual(['drawers']);
     expect(k.upper.find((x) => x.kind === 'microwave-cabinet')!.place).toBe('right');
-    const at = (row: 'lower' | 'upper', kind: string) => { let x = 0; for (const p of k[row]) { if (p.kind === kind) return x + p.width / 2; x += p.width; } return NaN; };
-    expect(at('upper', 'microwave-cabinet')).toBeCloseTo(at('lower', 'sink-base'));
+    // The microwave's section sits over the sink, at its right end.
+    const span = (row: 'lower' | 'upper', kind: string) => { let x = 0; for (const p of k[row]) { if (p.kind === kind) return [x, x + p.width]; x += p.width; } return [NaN, NaN]; };
+    expect(span('upper', 'microwave-cabinet')[0]).toBeGreaterThanOrEqual(span('lower', 'sink-base')[0]);
+    expect(span('upper', 'microwave-cabinet')[1]).toBeCloseTo(span('lower', 'sink-base')[1]);
+    // 42" wall cabinets up to 8'-0"; the over-fridge cabinet reaches the same top.
+    expect(k.upperTop).toBe(96);
+    expect(k.upper.map((x) => x.height)).toEqual([27, 42, 42]);
     expect(k.upper.map((x) => x.kind)).toEqual(['upper-short', 'upper', 'microwave-cabinet']);
   });
 
@@ -36,6 +41,14 @@ describe('Kitchenette wall', () => {
     const back = parseProject(serializeProject(p));
     expect(kitchenetteOf(back)).toEqual(p.kitchenette);
     expect(parseProject(serializeProject(createSampleProject())).kitchenette).toBeUndefined();
+  });
+
+  it('moves the wall cabinets\' tops, keeping their bottoms', async () => {
+    const { setUpperTop, upperTopOf } = await import('@/lib/kitchenette');
+    const k = setUpperTop(defaultKitchenette(), 90);
+    expect(upperTopOf(k)).toBe(90);
+    expect(k.upper.map((x) => x.height)).toEqual([21, 36, 36]);
+    expect(upperTopOf({ ...k, upperTop: undefined })).toBe(84);
   });
 
   it('drops pieces it cannot read', () => {

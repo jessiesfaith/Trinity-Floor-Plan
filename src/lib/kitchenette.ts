@@ -9,7 +9,9 @@ import { uid } from './objects';
 /** Standard heights (inches). */
 export const COUNTER_HEIGHT = 36; // floor to countertop (34½" cabinet + 1½" top)
 export const TOE_KICK = 4;
-export const UPPER_TOP = 84; // top of the wall cabinets (7')
+export const UPPER_TOP = 84; // top of the wall cabinets in plans saved before it could change (7')
+/** The starting plan's wall cabinets: 42" tall, from 4'-6" up to 8'-0". */
+export const TALL_UPPER_TOP = 96;
 export const BACKSPLASH_GAP = 18; // countertop to the bottom of standard wall cabinets
 /** Height of the shelf on the wall behind the sink: halfway from the countertop to the wall cabinets (3'-9"). */
 export const SINK_SHELF = COUNTER_HEIGHT + BACKSPLASH_GAP / 2;
@@ -22,13 +24,14 @@ export const KIND_INFO: Record<CabinetKind, { label: string; row: 'lower' | 'upp
   fridge: { label: 'Refrigerator', row: 'lower', width: 33.5, height: 67 },
   tall: { label: 'Tall pantry', row: 'lower', width: 18, height: UPPER_TOP },
   'open-lower': { label: 'Open space', row: 'lower', width: 12, height: 0 },
-  upper: { label: 'Wall cabinet', row: 'upper', width: 30, height: UPPER_TOP - COUNTER_HEIGHT - BACKSPLASH_GAP },
-  'upper-short': { label: 'Over-fridge cabinet', row: 'upper', width: 33, height: 15 },
+  upper: { label: 'Wall cabinet', row: 'upper', width: 30, height: TALL_UPPER_TOP - COUNTER_HEIGHT - BACKSPLASH_GAP },
+  // Over the refrigerator: from 2" above the fridge (67" tall) up to the wall cabinets' tops.
+  'upper-short': { label: 'Over-fridge cabinet', row: 'upper', width: 33, height: TALL_UPPER_TOP - 69 },
   // A small countertop-size microwave on the wall, its bottom level with the wall cabinets' bottoms.
   microwave: { label: 'Microwave (small)', row: 'upper', width: 20, height: 12 },
   // A wall cabinet built around the small microwave: the microwave in a cubby at the bottom,
   // narrow doors either side of it and doors across the top.
-  'microwave-cabinet': { label: 'Microwave cabinet', row: 'upper', width: 36, height: UPPER_TOP - COUNTER_HEIGHT - BACKSPLASH_GAP },
+  'microwave-cabinet': { label: 'Microwave cabinet', row: 'upper', width: 36, height: TALL_UPPER_TOP - COUNTER_HEIGHT - BACKSPLASH_GAP },
   'open-upper': { label: 'Open wall', row: 'upper', width: 12, height: 0 },
 };
 
@@ -54,9 +57,20 @@ export function defaultKitchenette(): Kitchenette {
     wallWidth: 93.75,
     ceiling: 108,
     lower: [{ ...piece('fridge'), opens: 'right' }, { ...piece('drawers', 24), coffeeMaker: true }, { ...piece('sink-base'), shelf: SINK_SHELF }],
-    upper: [piece('upper-short', 33.5), piece('upper', 24), { ...piece('microwave-cabinet'), place: 'right' }],
+    upperTop: TALL_UPPER_TOP,
+    // A 39¼" wall cabinet with a pair of doors, then the microwave with one door above it, over the sink.
+    upper: [piece('upper-short', 33.5), piece('upper', 39.25), { ...piece('microwave-cabinet', 20.75), place: 'right' }],
     notes: '',
   };
+}
+
+/** Height of the wall cabinets' tops off the floor. */
+export const upperTopOf = (k: Kitchenette) => k.upperTop ?? UPPER_TOP;
+
+/** Move the wall cabinets' tops, keeping their bottoms where they are (the microwave keeps its size). */
+export function setUpperTop(k: Kitchenette, top: number): Kitchenette {
+  const d = top - upperTopOf(k);
+  return { ...k, upperTop: top, upper: k.upper.map((x) => (x.kind === 'microwave' ? x : { ...x, height: Math.max(1, x.height + d) })) };
 }
 
 export const kitchenetteOf = (p: Project): Kitchenette => p.kitchenette ?? defaultKitchenette();
@@ -96,5 +110,5 @@ export function parseKitchenette(raw: unknown): Kitchenette | undefined {
           .map((x) => ({ id: x.id, kind: x.kind, width: num(x.width, KIND_INFO[x.kind].width), height: num(x.height, KIND_INFO[x.kind].height), ...(x.label ? { label: String(x.label) } : {}), ...(x.opens === 'left' || x.opens === 'right' ? { opens: x.opens } : {}), ...(x.place === 'left' || x.place === 'center' || x.place === 'right' ? { place: x.place } : {}), ...(typeof x.shelf === 'number' && Number.isFinite(x.shelf) ? { shelf: x.shelf } : {}), ...(x.coffeeMaker === true ? { coffeeMaker: true } : {}) }))
       : [];
   const d = defaultKitchenette();
-  return { wallWidth: num(r.wallWidth, d.wallWidth), ceiling: num(r.ceiling, d.ceiling), lower: row(r.lower, 'lower'), upper: row(r.upper, 'upper'), notes: typeof r.notes === 'string' ? r.notes : '' };
+  return { wallWidth: num(r.wallWidth, d.wallWidth), ceiling: num(r.ceiling, d.ceiling), ...(typeof r.upperTop === 'number' && r.upperTop > 0 ? { upperTop: r.upperTop } : {}), lower: row(r.lower, 'lower'), upper: row(r.upper, 'upper'), notes: typeof r.notes === 'string' ? r.notes : '' };
 }

@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, Plus, Printer, RotateCcw, Trash2 } from 'lucide-react';
 import { usePlanStore } from '@/store/usePlanStore';
 import type { CabinetKind, CabinetPiece, DisplayUnits, Kitchenette } from '@/types/plan';
-import { BACKSPLASH_GAP, COUNTER_HEIGHT, KIND_INFO, MICROWAVE, SINK_SHELF, LOWER_KINDS, TOE_KICK, UPPER_KINDS, UPPER_TOP, defaultKitchenette, movePiece, piece, rowFit, updateKitchenette } from '@/lib/kitchenette';
+import { BACKSPLASH_GAP, COUNTER_HEIGHT, KIND_INFO, MICROWAVE, SINK_SHELF, LOWER_KINDS, TOE_KICK, UPPER_KINDS, UPPER_TOP, defaultKitchenette, setUpperTop, upperTopOf, movePiece, piece, rowFit, updateKitchenette } from '@/lib/kitchenette';
 import { formatLength } from '@/lib/units';
 import { LengthInput } from './LengthInput';
 
@@ -63,8 +63,12 @@ export function KitchenetteView() {
             Ceiling height
             <LengthInput className="w-24" value={k.ceiling} units={units} min={UPPER_TOP} onCommit={(v) => change((x) => ({ ...x, ceiling: v }))} />
           </label>
+          <label className="flex items-center gap-2 font-semibold text-slate-600">
+            Wall cabinet tops
+            <LengthInput className="w-24" value={upperTopOf(k)} units={units} min={COUNTER_HEIGHT + BACKSPLASH_GAP + 12} onCommit={(v) => change((x) => setUpperTop(x, Math.min(v, x.ceiling)))} />
+          </label>
           <span className="text-slate-500">
-            Counter {f(COUNTER_HEIGHT)} · wall cabinets {f(COUNTER_HEIGHT + BACKSPLASH_GAP)} to {f(UPPER_TOP)} above the floor
+            Counter {f(COUNTER_HEIGHT)} · wall cabinets {f(COUNTER_HEIGHT + BACKSPLASH_GAP)} to {f(upperTopOf(k))} above the floor
           </span>
         </div>
 
@@ -287,19 +291,19 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
 
       {/* Upper row */}
       {upper.map(({ x: ux, p }) => {
-        const top = y(UPPER_TOP);
+        const top = y(upperTopOf(k));
         const label = p.label || KIND_INFO[p.kind].label;
         if (p.kind === 'open-upper')
           return (
             <g key={p.id}>
-              <rect x={ux} y={top} width={p.width} height={UPPER_TOP - COUNTER_HEIGHT - BACKSPLASH_GAP} fill="none" stroke="#cbd5e1" strokeDasharray="1.5 1.5" strokeWidth={0.3} />
+              <rect x={ux} y={top} width={p.width} height={upperTopOf(k) - COUNTER_HEIGHT - BACKSPLASH_GAP} fill="none" stroke="#cbd5e1" strokeDasharray="1.5 1.5" strokeWidth={0.3} />
               {p.width >= 14 && text(ux + p.width / 2, top + 6, label, { color: '#94a3b8', size: Math.min(FS, p.width / 6) })}
             </g>
           );
         if (p.kind === 'microwave-cabinet') {
           // Cabinet box with the microwave in a cubby at the bottom. In the middle: side doors beside it and
           // doors across the top; to one side: one full-height door beside it and one door above it.
-          const mw = Math.min(MICROWAVE.width, p.width - 4);
+          const mw = Math.min(MICROWAVE.width, p.width - 0.75);
           const mh = Math.min(MICROWAVE.height, p.height - 6);
           const where = p.place ?? 'center';
           const mx = where === 'left' ? ux + 0.75 : where === 'right' ? ux + p.width - mw - 0.75 : ux + (p.width - mw) / 2;
@@ -318,12 +322,17 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
               ) : (
                 // Microwave to one side: a pair of large doors, one full height beside it and one above it,
                 // opening from where they meet with the handles side by side (like the sink base's doors).
-                <>
-                  {where === 'right'
-                    ? doors(ux, top, leftGap, p.height, true, 'right', top + p.height - mh - 1.5 - 7)
-                    : doors(mx + mw, top, rightGap, p.height, true, 'left', top + p.height - mh - 1.5 - 7)}
-                  {doors(where === 'right' ? mx - 0.75 : ux, top, mw + 0.75, p.height - mh - 1.5, true, where === 'right' ? 'left' : 'right')}
-                </>
+                (where === 'right' ? leftGap : rightGap) >= 3 ? (
+                  <>
+                    {where === 'right'
+                      ? doors(ux, top, leftGap, p.height, true, 'right', top + p.height - mh - 1.5 - 7)
+                      : doors(mx + mw, top, rightGap, p.height, true, 'left', top + p.height - mh - 1.5 - 7)}
+                    {doors(where === 'right' ? mx - 0.75 : ux, top, mw + 0.75, p.height - mh - 1.5, true, where === 'right' ? 'left' : 'right')}
+                  </>
+                ) : (
+                  // No room beside the microwave: just one door above it.
+                  doors(ux, top, p.width, p.height - mh - 1.5, true, where === 'right' ? 'left' : 'right')
+                )
               )}
               <rect x={mx} y={my} width={mw} height={mh} fill="#e5e7eb" stroke={LINE} strokeWidth={0.4} rx={0.6} />
               <rect x={mx + 1} y={my + 1} width={mw - 6} height={mh - 2} fill="#475569" rx={0.4} />
@@ -399,6 +408,9 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
             // A drawer (or the sink's false front) across the top, doors below.
             const dh = 6;
             g.push(<rect key="dr" x={lx + 0.75} y={cabTop + 0.75} width={p.width - 1.5} height={dh - 1} fill="none" stroke={LINE} strokeWidth={0.3} rx={0.5} />);
+            if (p.kind === 'sink-base')
+              for (const tx of [lx + 3, lx + p.width - 7])
+                g.push(<line key={`tip${tx}`} x1={tx} x2={tx + 4} y1={cabTop + 3} y2={cabTop + 3} stroke={LINE} strokeWidth={0.5} strokeLinecap="round" />);
             if (p.kind === 'base') g.push(<line key="drh" x1={lx + p.width / 2 - 2.5} x2={lx + p.width / 2 + 2.5} y1={cabTop + 3} y2={cabTop + 3} stroke={LINE} strokeWidth={0.5} strokeLinecap="round" />);
             g.push(<g key="d">{doors(lx, cabTop + dh, p.width, cabH - dh)}</g>);
           }
@@ -450,7 +462,7 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
       {[
         [COUNTER_HEIGHT, 'Counter'],
         [COUNTER_HEIGHT + BACKSPLASH_GAP, 'Cabinets'],
-        [UPPER_TOP, 'Top'],
+        [upperTopOf(k), 'Top'],
       ].map(([h, l]) => (
         <g key={l as string}>
           <line x1={-6} x2={0} y1={y(h as number)} y2={y(h as number)} stroke="#64748b" strokeWidth={0.25} />
