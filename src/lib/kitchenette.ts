@@ -26,7 +26,7 @@ export const KIND_INFO: Record<CabinetKind, { label: string; row: 'lower' | 'upp
   'open-lower': { label: 'Open space', row: 'lower', width: 12, height: 0 },
   upper: { label: 'Wall cabinet', row: 'upper', width: 30, height: TALL_UPPER_TOP - COUNTER_HEIGHT - BACKSPLASH_GAP },
   // Over the refrigerator: from 2" above the fridge (67" tall) up to the wall cabinets' tops.
-  'upper-short': { label: 'Over-fridge cabinet', row: 'upper', width: 33, height: TALL_UPPER_TOP - 69 },
+  'upper-short': { label: 'Fridge cabinet', row: 'upper', width: 33, height: TALL_UPPER_TOP - 69 },
   // A small countertop-size microwave on the wall, its bottom level with the wall cabinets' bottoms.
   microwave: { label: 'Microwave (small)', row: 'upper', width: 20, height: 12 },
   // A wall cabinet built around the small microwave: the microwave in a cubby at the bottom,

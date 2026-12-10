@@ -22,7 +22,7 @@ describe('Kitchenette wall', () => {
     const span = (row: 'lower' | 'upper', kind: string) => { let x = 0; for (const p of k[row]) { if (p.kind === kind) return [x, x + p.width]; x += p.width; } return [NaN, NaN]; };
     expect(span('upper', 'microwave-cabinet')[0]).toBeGreaterThanOrEqual(span('lower', 'sink-base')[0]);
     expect(span('upper', 'microwave-cabinet')[1]).toBeCloseTo(span('lower', 'sink-base')[1]);
-    // 42" wall cabinets up to 8'-0"; the over-fridge cabinet reaches the same top.
+    // 42" wall cabinets up to 8'-0"; the fridge cabinet reaches the same top.
     expect(k.upperTop).toBe(96);
     expect(k.upper.map((x) => x.height)).toEqual([27, 42, 42]);
     expect(k.upper.map((x) => x.kind)).toEqual(['upper-short', 'upper', 'microwave-cabinet']);
