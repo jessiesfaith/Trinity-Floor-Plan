@@ -45,14 +45,15 @@ export const piece = (kind: CabinetKind, width = KIND_INFO[kind].width, height =
  * office's 33½" refrigerator on the left (opening on its right), a 24" drawer base, and the 36" sink
  * base on the right; above them a cabinet over the fridge, a 24" wall cabinet, and a 36" microwave
  * cabinet over the sink (the small microwave in a cubby on its right, a full-height door beside it and one door above it),
- * and a shelf on the wall behind the sink, above the faucet.
+ * a shelf on the wall behind the sink, above the faucet, and the coffee maker's spot on the counter
+ * over the drawer base.
  * The ceiling height is a guess (9') until it is measured.
  */
 export function defaultKitchenette(): Kitchenette {
   return {
     wallWidth: 93.75,
     ceiling: 108,
-    lower: [{ ...piece('fridge'), opens: 'right' }, piece('drawers', 24), { ...piece('sink-base'), shelf: SINK_SHELF }],
+    lower: [{ ...piece('fridge'), opens: 'right' }, { ...piece('drawers', 24), coffeeMaker: true }, { ...piece('sink-base'), shelf: SINK_SHELF }],
     upper: [piece('upper-short', 33.5), piece('upper', 24), { ...piece('microwave-cabinet'), place: 'right' }],
     notes: '',
   };
@@ -92,7 +93,7 @@ export function parseKitchenette(raw: unknown): Kitchenette | undefined {
     Array.isArray(list)
       ? list
           .filter((x): x is CabinetPiece => !!x && typeof x.id === 'string' && KINDS.has(x.kind) && KIND_INFO[x.kind as CabinetKind].row === want)
-          .map((x) => ({ id: x.id, kind: x.kind, width: num(x.width, KIND_INFO[x.kind].width), height: num(x.height, KIND_INFO[x.kind].height), ...(x.label ? { label: String(x.label) } : {}), ...(x.opens === 'left' || x.opens === 'right' ? { opens: x.opens } : {}), ...(x.place === 'left' || x.place === 'center' || x.place === 'right' ? { place: x.place } : {}), ...(typeof x.shelf === 'number' && Number.isFinite(x.shelf) ? { shelf: x.shelf } : {}) }))
+          .map((x) => ({ id: x.id, kind: x.kind, width: num(x.width, KIND_INFO[x.kind].width), height: num(x.height, KIND_INFO[x.kind].height), ...(x.label ? { label: String(x.label) } : {}), ...(x.opens === 'left' || x.opens === 'right' ? { opens: x.opens } : {}), ...(x.place === 'left' || x.place === 'center' || x.place === 'right' ? { place: x.place } : {}), ...(typeof x.shelf === 'number' && Number.isFinite(x.shelf) ? { shelf: x.shelf } : {}), ...(x.coffeeMaker === true ? { coffeeMaker: true } : {}) }))
       : [];
   const d = defaultKitchenette();
   return { wallWidth: num(r.wallWidth, d.wallWidth), ceiling: num(r.ceiling, d.ceiling), lower: row(r.lower, 'lower'), upper: row(r.upper, 'upper'), notes: typeof r.notes === 'string' ? r.notes : '' };

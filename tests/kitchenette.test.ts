@@ -15,6 +15,8 @@ describe('Kitchenette wall', () => {
     const shelf = k.lower.find((x) => x.kind === 'sink-base')!.shelf!;
     expect(shelf).toBeGreaterThan(36);
     expect(shelf).toBeLessThan(54);
+    // The coffee maker's spot is on the counter over the drawer base.
+    expect(k.lower.filter((x) => x.coffeeMaker).map((x) => x.kind)).toEqual(['drawers']);
     expect(k.upper.find((x) => x.kind === 'microwave-cabinet')!.place).toBe('right');
     const at = (row: 'lower' | 'upper', kind: string) => { let x = 0; for (const p of k[row]) { if (p.kind === kind) return x + p.width / 2; x += p.width; } return NaN; };
     expect(at('upper', 'microwave-cabinet')).toBeCloseTo(at('lower', 'sink-base'));

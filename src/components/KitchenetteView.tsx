@@ -159,6 +159,12 @@ function RowEditor({ title, row, kinds, k, units }: { title: string; row: Row; k
                   {x.shelf !== undefined && <span>off the floor</span>}
                 </label>
               )}
+              {(x.kind === 'base' || x.kind === 'drawers') && (
+                <label className="flex items-center gap-1 text-slate-500">
+                  <input type="checkbox" checked={!!x.coffeeMaker} onChange={(e) => patchPiece(row, x.id, { coffeeMaker: e.target.checked || undefined })} />
+                  Coffee maker on top
+                </label>
+              )}
               {x.kind === 'microwave-cabinet' && (
                 <label className="flex items-center gap-1 text-slate-500">
                   Microwave
@@ -258,14 +264,15 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
       {s}
     </text>
   );
-  const doors = (x0: number, top: number, w: number, h: number, handlesLow = false) => {
+  /** Doors on a cabinet front; a single door's handle can be put on either edge, at a given height. */
+  const doors = (x0: number, top: number, w: number, h: number, handlesLow = false, handleSide: 'left' | 'right' = 'right', handleY?: number) => {
     const n = w >= 27 ? 2 : 1;
     const out = [];
     for (let i = 0; i < n; i++) {
       const dx = x0 + (w / n) * i + 0.75;
       out.push(<rect key={i} x={dx} y={top + 0.75} width={w / n - 1.5} height={h - 1.5} fill="none" stroke={LINE} strokeWidth={0.3} rx={0.5} />);
-      const hx = n === 2 ? (i === 0 ? dx + w / n - 3.5 : dx + 2) : dx + w / n - 3.5;
-      const hy = handlesLow ? top + h - 7 : top + 3;
+      const hx = n === 2 ? (i === 0 ? dx + w / n - 3.5 : dx + 2) : handleSide === 'left' ? dx + 2 : dx + w / n - 3.5;
+      const hy = handleY ?? (handlesLow ? top + h - 7 : top + 3);
       out.push(<line key={`h${i}`} x1={hx + 0.75} x2={hx + 0.75} y1={hy} y2={hy + 4} stroke={LINE} strokeWidth={0.5} strokeLinecap="round" />);
     }
     return out;
@@ -309,10 +316,13 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
                   {rightGap >= 3 && doors(mx + mw, my - 0.75, rightGap, mh + 1.5, true)}
                 </>
               ) : (
-                // Microwave to one side: two large doors, one full height beside it and one above it.
+                // Microwave to one side: a pair of large doors, one full height beside it and one above it,
+                // opening from where they meet with the handles side by side (like the sink base's doors).
                 <>
-                  {where === 'right' ? doors(ux, top, leftGap, p.height, true) : doors(mx + mw, top, rightGap, p.height, true)}
-                  {doors(where === 'right' ? mx - 0.75 : ux, top, mw + 0.75, p.height - mh - 1.5, true)}
+                  {where === 'right'
+                    ? doors(ux, top, leftGap, p.height, true, 'right', top + p.height - mh - 1.5 - 7)
+                    : doors(mx + mw, top, rightGap, p.height, true, 'left', top + p.height - mh - 1.5 - 7)}
+                  {doors(where === 'right' ? mx - 0.75 : ux, top, mw + 0.75, p.height - mh - 1.5, true, where === 'right' ? 'left' : 'right')}
                 </>
               )}
               <rect x={mx} y={my} width={mw} height={mh} fill="#e5e7eb" stroke={LINE} strokeWidth={0.4} rx={0.6} />
@@ -407,6 +417,21 @@ function Elevation({ k, units }: { k: Kitchenette; units: DisplayUnits }) {
             g.push(<path key="fau" d={`M ${cx} ${top} V ${top - 9} Q ${cx} ${top - 12} ${cx + 3} ${top - 12} H ${cx + 6} V ${top - 10}`} fill="none" stroke={LINE} strokeWidth={0.8} strokeLinecap="round" />);
           }
           g.push(<g key="t">{text(lx + p.width / 2, cabTop + cabH * 0.62, label, { size: Math.min(FS, p.width / 7) })}</g>);
+          if (p.coffeeMaker) {
+            // The coffee maker's spot on the counter: about 9" wide and 14" tall.
+            const cw = Math.min(9, p.width - 2);
+            const cx = lx + (p.width - cw) / 2;
+            const ct = y(COUNTER_HEIGHT + 14);
+            g.push(
+              <g key="coffee">
+                <rect x={cx} y={ct} width={cw} height={3} fill="#1f2937" rx={0.5} />
+                <rect x={cx + cw - 3} y={ct + 3} width={3} height={10.5} fill="#1f2937" />
+                <rect x={cx} y={y(COUNTER_HEIGHT + 1)} width={cw} height={1} fill="#1f2937" />
+                <path d={`M ${cx + 1} ${ct + 6} h 4.5 v 5.5 q 0 1.5 -1.5 1.5 h -1.5 q -1.5 0 -1.5 -1.5 Z`} fill="#93c5fd" stroke="#1f2937" strokeWidth={0.3} />
+                {text(lx + p.width / 2, ct - 2.5, 'Coffee maker', { size: 2.5, weight: 600, color: '#7c2d12' })}
+              </g>,
+            );
+          }
         }
         g.push(<g key="w">{text(lx + p.width / 2, H + 4.5, f(p.width), { color: '#c04848', size: 2.8 })}</g>);
         g.push(<line key="tick" x1={lx} x2={lx} y1={H + 1.5} y2={H + 7} stroke="#c04848" strokeWidth={0.25} />);

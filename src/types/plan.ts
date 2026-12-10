@@ -311,6 +311,8 @@ export interface CabinetPiece {
   place?: 'left' | 'center' | 'right';
   /** Sink base: a shelf on the wall behind and above the sink, this high off the floor (inches). */
   shelf?: number;
+  /** Base or drawer cabinet: the coffee maker's spot on the counter above it. */
+  coffeeMaker?: boolean;
 }
 
 /** The Kitchenette wall view's cabinet plan: the sink wall seen straight on. */
