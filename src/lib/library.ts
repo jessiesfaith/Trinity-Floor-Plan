@@ -44,8 +44,8 @@ export const BUILT_IN_TEMPLATES: FurnitureTemplate[] = [
   T({ id: 'partition', label: 'Interior partition 6ft', category: 'Architecture', type: 'partition', width: 72, depth: 3, color: '#7a869a', isWorkstation: false, seats: 0, access: 'none', partitionHeight: 53, deskType: '' }),
   // Existing outlet marker: a small green dot that can sit on a wall without being flagged as a clash.
   T({ id: 'outlet', label: 'Outlet (existing)', category: 'Electrical', type: 'outlet', width: 10, depth: 10, color: '#16a34a', isWorkstation: false, seats: 0, access: 'none', deskType: '', overlapsAllowed: true }),
-  // New outlet to install: a red ring with a smaller ring inside, like the round markers used before.
-  T({ id: 'outlet-new', label: 'Outlet (new)', category: 'Electrical', type: 'new-outlet', width: 14, depth: 14, color: '#dc2626', isWorkstation: false, seats: 0, access: 'none', deskType: '', overlapsAllowed: true }),
+  // "Ring and String" (new outlet to install): a red ring with a smaller ring inside, like the round markers used before.
+  T({ id: 'outlet-new', label: 'Ring and String', category: 'Electrical', type: 'new-outlet', width: 14, depth: 14, color: '#dc2626', isWorkstation: false, seats: 0, access: 'none', deskType: '', overlapsAllowed: true }),
   // HVAC sensor marker: a small orange square, placed like the outlet dot (on a wall is fine).
   T({ id: 'hvac-sensor', label: 'HVAC sensor', category: 'Electrical', type: 'sensor', width: 10, depth: 10, color: '#f97316', isWorkstation: false, seats: 0, access: 'none', deskType: '', overlapsAllowed: true }),
   T({ id: 'plant', label: 'Plant', category: 'Decor', type: 'plant', width: 18, depth: 18, color: '#7fb77e', isWorkstation: false, seats: 0, access: 'none', deskType: '' }),
