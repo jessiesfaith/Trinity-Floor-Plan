@@ -108,6 +108,9 @@ export function furnitureSymbol(f: Furniture, view: '2d' | 'presentation', strok
       parts.push(`<rect x="${-hw}" y="${-hd}" width="${w}" height="${d}" fill="${f.color || '#8a94a6'}" stroke="${stroke}" stroke-width="1.5"/>`);
       parts.push(`<path d="M${-hw},${-hd} L${hw},${hd} M${hw},${-hd} L${-hw},${hd}" stroke="${stroke}" stroke-width="0.75"/>`);
       break;
+    case 'sensor':
+      parts.push(`<rect x="${-hw}" y="${-hd}" width="${w}" height="${d}" fill="${f.color || '#f97316'}" stroke="#7c2d12" stroke-width="1"/>`);
+      break;
     case 'outlet':
       parts.push(`<circle r="${Math.min(hw, hd)}" fill="${f.color || '#16a34a'}" stroke="#14532d" stroke-width="1"/>`);
       break;

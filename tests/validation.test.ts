@@ -103,6 +103,16 @@ describe('validation', () => {
 });
 
 describe('outlet markers', () => {
+  it('an HVAC sensor on a wall is not a conflict', () => {
+    const p = createSampleProject();
+    const objs = p.scenarios[0].objects;
+    const w = objs.find((o) => o.kind === 'wall');
+    if (!w || w.kind !== 'wall') throw new Error('no wall');
+    const sensor = furnitureFromTemplate(BUILT_IN_TEMPLATES.find((t) => t.id === 'hvac-sensor')!, (w.a.x + w.b.x) / 2, (w.a.y + w.b.y) / 2, 'HVAC sensor', 0);
+    expect(sensor.type).toBe('sensor');
+    expect(validate([...objs, sensor], p.settings).issues.filter((i) => i.objectIds.includes(sensor.id))).toEqual([]);
+  });
+
   it('an existing outlet on a wall is not a conflict', () => {
     const p = createSampleProject();
     const objs = p.scenarios[0].objects;

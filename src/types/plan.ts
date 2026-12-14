@@ -121,6 +121,7 @@ export type FurnitureType =
   | 'whiteboard'
   | 'plant'
   | 'outlet'
+  | 'sensor'
   | 'column'
   | 'custom';
 

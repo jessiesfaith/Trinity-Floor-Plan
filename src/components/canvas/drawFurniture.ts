@@ -176,6 +176,15 @@ export function drawFurniture(ctx: Ctx, f: Furniture, pres: boolean, stroke: str
       ctx.stroke();
       break;
     }
+    case 'sensor':
+      // Always drawn in its own color (orange by default), in every view, so it reads as a marker.
+      ctx.beginPath();
+      ctx.rect(-hw, -hd, w, d);
+      ctx.fillStyle = f.color || '#f97316';
+      ctx.fill();
+      ctx.strokeStyle = '#7c2d12';
+      ctx.stroke();
+      break;
     case 'outlet': {
       // Always drawn in its own color (green by default), in every view, so it reads as a marker.
       ctx.beginPath();

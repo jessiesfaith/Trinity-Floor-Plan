@@ -256,7 +256,7 @@ export function validate(objects: PlanObject[], s: PlanSettings, opts: ValidateO
 
   // 2. Furniture vs walls, door swings, aisles, room boundary.
   for (const f of furniture) {
-    if (f.type === 'outlet') continue; // outlet markers sit on walls by design
+    if (f.type === 'outlet' || f.type === 'sensor') continue; // outlet / sensor markers sit on walls by design
     const poly = fp.get(f.id)!;
     // Cube walls and phone booths are pushed right up against building walls, so tucking into a
     // wall up to its centre line counts as standing against it, not as a conflict.
@@ -352,7 +352,7 @@ export function validate(objects: PlanObject[], s: PlanSettings, opts: ValidateO
   // 6. Wall tolerance (optional install gap).
   if (s.wallTolerance > 0) {
     for (const f of furniture) {
-      if (f.type === 'outlet') continue;
+      if (f.type === 'outlet' || f.type === 'sensor') continue;
       for (const w of walls) {
         const poly = fp.get(f.id)!;
         const gap = Math.min(...poly.map((p) => distPointSegment(p, w.a, w.b) - w.thickness / 2));
