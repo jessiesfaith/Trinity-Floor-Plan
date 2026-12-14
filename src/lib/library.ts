@@ -39,6 +39,8 @@ export const BUILT_IN_TEMPLATES: FurnitureTemplate[] = [
   T({ id: 'shelving', label: 'Shelving unit', category: 'Storage', type: 'shelving', width: 48, depth: 18, color: '#c8ced8', isWorkstation: false, seats: 0, access: 'none', deskType: '' }),
   T({ id: 'fridge', label: 'Refrigerator', category: 'Equipment', type: 'custom', width: 33.5, depth: 30, color: '#e5e7eb', isWorkstation: false, seats: 0, access: 'none', deskType: '' }), // 33½" x 30" x 67" H, as on the inventory list
   T({ id: 'printer', label: 'Printer / copier', category: 'Equipment', type: 'printer', width: 30, depth: 26, color: '#9aa5b8', isWorkstation: false, seats: 0, access: 'none', deskType: '' }),
+  // Building column: drawn solid, in every view. It may overlap what it is boxed around (e.g. an HVAC unit).
+  T({ id: 'column', label: "Column 2'-6\"×2'-0\"", category: 'Architecture', type: 'column', width: 30, depth: 24, color: '#8a94a6', isWorkstation: false, seats: 0, access: 'none', deskType: '', overlapsAllowed: true }),
   T({ id: 'partition', label: 'Interior partition 6ft', category: 'Architecture', type: 'partition', width: 72, depth: 3, color: '#7a869a', isWorkstation: false, seats: 0, access: 'none', partitionHeight: 53, deskType: '' }),
   // Existing outlet marker: a small green dot that can sit on a wall without being flagged as a clash.
   T({ id: 'outlet', label: 'Outlet (existing)', category: 'Electrical', type: 'outlet', width: 10, depth: 10, color: '#16a34a', isWorkstation: false, seats: 0, access: 'none', deskType: '', overlapsAllowed: true }),

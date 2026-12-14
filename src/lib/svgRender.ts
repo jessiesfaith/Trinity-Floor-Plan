@@ -104,6 +104,10 @@ export function furnitureSymbol(f: Furniture, view: '2d' | 'presentation', strok
       parts.push(`<circle r="${Math.min(hw, hd)}" fill="${view === 'presentation' ? '#7fb77e' : '#fff'}" stroke="${stroke}" stroke-width="${sw}"/>`);
       parts.push(`<circle r="${Math.min(hw, hd) * 0.45}" fill="none" stroke="${stroke}" stroke-width="0.5"/>`);
       break;
+    case 'column':
+      parts.push(`<rect x="${-hw}" y="${-hd}" width="${w}" height="${d}" fill="${f.color || '#8a94a6'}" stroke="${stroke}" stroke-width="1.5"/>`);
+      parts.push(`<path d="M${-hw},${-hd} L${hw},${hd} M${hw},${-hd} L${-hw},${hd}" stroke="${stroke}" stroke-width="0.75"/>`);
+      break;
     case 'outlet':
       parts.push(`<circle r="${Math.min(hw, hd)}" fill="${f.color || '#16a34a'}" stroke="#14532d" stroke-width="1"/>`);
       break;

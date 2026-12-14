@@ -159,6 +159,23 @@ export function drawFurniture(ctx: Ctx, f: Furniture, pres: boolean, stroke: str
       ctx.stroke();
       break;
     }
+    case 'column': {
+      // A building column: a solid box with a cross, in its own color in every view.
+      ctx.beginPath();
+      ctx.rect(-hw, -hd, w, d);
+      ctx.fillStyle = f.color || '#8a94a6';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-hw, -hd);
+      ctx.lineTo(hw, hd);
+      ctx.moveTo(hw, -hd);
+      ctx.lineTo(-hw, hd);
+      ctx.lineWidth = 0.75;
+      ctx.stroke();
+      break;
+    }
     case 'outlet': {
       // Always drawn in its own color (green by default), in every view, so it reads as a marker.
       ctx.beginPath();

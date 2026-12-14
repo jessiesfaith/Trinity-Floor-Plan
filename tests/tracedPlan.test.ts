@@ -110,7 +110,10 @@ describe('traced Trinity plan (Floor_Plan.pdf)', () => {
     const inKitchen = (x: number, y: number) => x > k.minX - 6 && x < k.maxX + 6 && y > k.minY - 6 && y < k.maxY + 6;
     expect(objs.some((o) => o.kind === 'wall' && o.wallType === 'interior' && inKitchen(o.a.x, o.a.y) && inKitchen(o.b.x, o.b.y))).toBe(false);
     const counter = objs.find((o) => o.kind === 'furniture' && o.name === 'Kitchen counter');
-    expect(counter && counter.kind === 'furniture' && counter.width).toBeCloseTo(27.65, 2);
+    // It runs from 2'-7" in from the left wall to the kitchen's right edge.
+    if (!counter || counter.kind !== 'furniture') throw new Error('no counter');
+    expect(counter.x + counter.width / 2).toBeCloseTo(k.maxX, 2);
+    expect((counter.x - counter.width / 2 - k.minX) / 12).toBeCloseTo(2.9 - 4 / 12, 2);
     expect(objs.some((o) => o.kind === 'furniture' && o.name === 'Kitchen counter (sink)')).toBe(false);
     expect(objs.some((o) => o.kind === 'furniture' && (o.name === 'Sink' || o.name === 'Refrigerator'))).toBe(false);
     // The corridor suite door swings in, into the suite (below its wall, toward the window wall).
@@ -118,6 +121,22 @@ describe('traced Trinity plan (Floor_Plan.pdf)', () => {
     if (!sd || sd.kind !== 'door') throw new Error('no suite door');
     const swingPts = doorSwingPolygon({ x: sd.x, y: sd.y }, sd.rotation, sd.width, sd.swing);
     expect(swingPts.reduce((t, q) => t + q.y, 0) / swingPts.length).toBeGreaterThan(sd.y); // world y grows toward the window wall
+  });
+
+  it("has three 2'-6\" x 2'-0\" columns on the window wall, in Area B (around the HVAC), the conference room and Office 3", () => {
+    const cols = objs.filter((o) => o.kind === 'furniture' && o.type === 'column');
+    expect(cols.map((c) => c.name).sort()).toEqual(['Column (Area B)', 'Column (Conference Room)', 'Column (Office 3)']);
+    for (const c of cols) if (c.kind === 'furniture') expect([c.width, c.depth]).toEqual([30, 24]);
+    const inRoom = (c: (typeof cols)[number], n: string) => {
+      const r = bbox(room(n).points);
+      return c.kind === 'furniture' && c.x > r.minX && c.x < r.maxX && c.y > r.minY && c.y < r.maxY;
+    };
+    expect(inRoom(cols.find((c) => c.name === 'Column (Area B)')!, 'Area B')).toBe(true);
+    expect(inRoom(cols.find((c) => c.name === 'Column (Conference Room)')!, 'Conference Room')).toBe(true);
+    expect(inRoom(cols.find((c) => c.name === 'Column (Office 3)')!, 'Office 3')).toBe(true);
+    const hvac = objs.find((o) => o.kind === 'furniture' && o.name === 'Dedicated tenant HVAC');
+    const ab = cols.find((c) => c.name === 'Column (Area B)');
+    expect(hvac && ab && hvac.kind === 'furniture' && ab.kind === 'furniture' && Math.abs(hvac.x - ab.x) < 1 && Math.abs(hvac.y - ab.y) < 1).toBe(true);
   });
 
   it('starter layouts are the plan as drawn: no generated workstations, no conflicts', () => {
