@@ -313,6 +313,11 @@ function TemplateIcon({ t }: { t: FurnitureTemplate }) {
         </g>
       ) : t.type === 'sensor' ? (
         <rect x={-9} y={-9} width={18} height={18} fill={t.color} stroke="#7c2d12" strokeWidth="1" />
+      ) : t.type === 'light' ? (
+        <g>
+          <circle r="10" fill={t.color} stroke="#854d0e" strokeWidth="1.5" />
+          <path d="M-7,-7 L7,7 M7,-7 L-7,7" stroke="#854d0e" strokeWidth="1.5" />
+        </g>
       ) : t.type === 'outlet' ? (
         <circle r="9" fill={t.color} stroke="#14532d" strokeWidth="1" />
       ) : t.type === 'new-outlet' ? (

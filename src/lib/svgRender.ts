@@ -115,6 +115,13 @@ export function furnitureSymbol(f: Furniture, view: '2d' | 'presentation', strok
       parts.push(`<circle r="${Math.min(hw, hd)}" fill="#fde2e2" stroke="${f.color || '#dc2626'}" stroke-width="1.5"/>`);
       parts.push(`<circle r="${Math.min(hw, hd) * 0.45}" fill="none" stroke="${f.color || '#dc2626'}" stroke-width="0.75"/>`);
       break;
+    case 'light': {
+      const r = Math.min(hw, hd);
+      const k = r * Math.SQRT1_2;
+      parts.push(`<circle r="${r}" fill="${f.color || '#facc15'}" stroke="#854d0e" stroke-width="1"/>`);
+      parts.push(`<path d="M${-k},${-k} L${k},${k} M${k},${-k} L${-k},${k}" stroke="#854d0e" stroke-width="1"/>`);
+      break;
+    }
     case 'outlet':
       parts.push(`<circle r="${Math.min(hw, hd)}" fill="${f.color || '#16a34a'}" stroke="#1f2937" stroke-width="1"/>`);
       break;

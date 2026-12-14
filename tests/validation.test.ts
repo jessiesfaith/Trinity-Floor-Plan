@@ -124,6 +124,33 @@ describe('outlet markers', () => {
     expect(validate([...objs, o], p.settings).issues.filter((i) => i.objectIds.includes(o.id))).toEqual([]);
   });
 
+  it('HVAC sensors come in orange (existing) and red (new), and a new one on a wall is not a conflict', () => {
+    const oldT = BUILT_IN_TEMPLATES.find((x) => x.id === 'hvac-sensor')!;
+    const newT = BUILT_IN_TEMPLATES.find((x) => x.id === 'hvac-sensor-new')!;
+    expect([oldT.label, oldT.color]).toEqual(['HVAC sensor (existing)', '#f97316']);
+    expect([newT.label, newT.type, newT.color, newT.category]).toEqual(['HVAC sensor (new)', 'sensor', '#dc2626', 'Electrical']);
+    const p = createSampleProject();
+    const objs = p.scenarios[0].objects;
+    const w = objs.find((o) => o.kind === 'wall');
+    if (!w || w.kind !== 'wall') throw new Error('no wall');
+    const s = furnitureFromTemplate(newT, (w.a.x + w.b.x) / 2, (w.a.y + w.b.y) / 2, 'New sensor', 0);
+    expect(validate([...objs, s], p.settings).issues.filter((i) => i.objectIds.includes(s.id))).toEqual([]);
+  });
+
+  it('a ceiling light is a yellow marker and is not a conflict over a wall or furniture', () => {
+    const t = BUILT_IN_TEMPLATES.find((x) => x.id === 'ceiling-light')!;
+    expect([t.label, t.type, t.color, t.category]).toEqual(['Ceiling light', 'light', '#facc15', 'Electrical']);
+    const p = createSampleProject();
+    const objs = p.scenarios[0].objects;
+    const w = objs.find((o) => o.kind === 'wall');
+    const desk = objs.find((o) => o.kind === 'furniture');
+    if (!w || w.kind !== 'wall' || !desk || desk.kind !== 'furniture') throw new Error('no wall or furniture');
+    const onWall = furnitureFromTemplate(t, (w.a.x + w.b.x) / 2, (w.a.y + w.b.y) / 2, 'Light 1', 0);
+    const overDesk = furnitureFromTemplate(t, desk.x, desk.y, 'Light 2', 0);
+    const issues = validate([...objs, onWall, overDesk], p.settings).issues;
+    expect(issues.filter((i) => i.objectIds.includes(onWall.id) || i.objectIds.includes(overDesk.id))).toEqual([]);
+  });
+
   it('an existing outlet on a wall is not a conflict', () => {
     const p = createSampleProject();
     const objs = p.scenarios[0].objects;

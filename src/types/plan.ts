@@ -123,6 +123,7 @@ export type FurnitureType =
   | 'outlet'
   | 'new-outlet'
   | 'sensor'
+  | 'light'
   | 'column'
   | 'custom';
 

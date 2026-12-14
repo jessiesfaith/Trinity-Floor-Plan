@@ -202,6 +202,24 @@ export function drawFurniture(ctx: Ctx, f: Furniture, pres: boolean, stroke: str
       ctx.stroke();
       break;
     }
+    case 'light': {
+      // Ceiling light: always drawn in its own color (yellow by default), a circle with an X.
+      const r = Math.min(hw, hd);
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fillStyle = f.color || '#facc15';
+      ctx.fill();
+      ctx.strokeStyle = '#854d0e';
+      ctx.stroke();
+      const k = r * Math.SQRT1_2;
+      ctx.beginPath();
+      ctx.moveTo(-k, -k);
+      ctx.lineTo(k, k);
+      ctx.moveTo(k, -k);
+      ctx.lineTo(-k, k);
+      ctx.stroke();
+      break;
+    }
     case 'outlet': {
       // Always drawn in its own color (green by default), in every view, so it reads as a marker.
       ctx.beginPath();

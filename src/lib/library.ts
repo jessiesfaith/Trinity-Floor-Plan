@@ -12,7 +12,7 @@ export const BUILT_IN_TEMPLATES: FurnitureTemplate[] = [
   T({ id: 'cub-6x6', label: 'Cubicle 6×6', category: 'Workstations', type: 'cubicle', width: 72, depth: 72, color: '#cfe8e7', isWorkstation: true, seats: 1, access: 'front-aisle', partitionHeight: 53, deskType: 'Standard' }),
   T({ id: 'desk-single', label: 'Single desk 60×30', category: 'Workstations', type: 'desk', width: 60, depth: 30, color: '#e7dcc8', isWorkstation: true, seats: 1, access: 'front-chair', deskType: 'Single' }),
   T({ id: 'desk-shared-2', label: 'Shared desk (2-person)', category: 'Workstations', type: 'shared-desk', width: 60, depth: 60, color: '#e7dcc8', isWorkstation: true, seats: 2, access: 'both-chair', deskType: 'Shared 2-person' }),
-  T({ id: 'bench-4', label: 'Bench (4-person)', category: 'Workstations', type: 'bench', width: 120, depth: 60, color: '#e7dcc8', isWorkstation: true, seats: 4, access: 'both-chair', deskType: 'Bench 4-person' }),
+  T({ id: 'bench-4', label: 'Bench', category: 'Workstations', type: 'bench', width: 120, depth: 60, color: '#e7dcc8', isWorkstation: true, seats: 4, access: 'both-chair', deskType: 'Bench 4-person' }),
   T({ id: 'bench-6', label: 'Bench (6-person)', category: 'Workstations', type: 'bench', width: 180, depth: 60, color: '#e7dcc8', isWorkstation: true, seats: 6, access: 'both-chair', deskType: 'Bench 6-person' }),
   T({ id: 'desk-l', label: 'L-shaped desk 60×60', category: 'Workstations', type: 'l-desk', width: 60, depth: 60, color: '#e7dcc8', isWorkstation: true, seats: 1, access: 'front-chair', deskType: 'L-shaped' }),
   T({ id: 'phone-booth', label: 'Phone booth (1-person)', category: 'Workstations', type: 'phone-booth', width: 40, depth: 40, color: '#dfe7f3', isWorkstation: false, seats: 0, access: 'none', deskType: '' }),
@@ -46,8 +46,13 @@ export const BUILT_IN_TEMPLATES: FurnitureTemplate[] = [
   T({ id: 'outlet', label: 'Outlet (existing)', category: 'Electrical', type: 'outlet', width: 10, depth: 10, color: '#16a34a', isWorkstation: false, seats: 0, access: 'none', deskType: '', overlapsAllowed: true }),
   // "Ring and String" (new outlet to install): a red ring with a smaller ring inside, like the round markers used before.
   T({ id: 'outlet-new', label: 'Ring and String', category: 'Electrical', type: 'new-outlet', width: 14, depth: 14, color: '#dc2626', isWorkstation: false, seats: 0, access: 'none', deskType: '', overlapsAllowed: true }),
-  // HVAC sensor marker: a small orange square, placed like the outlet dot (on a wall is fine).
-  T({ id: 'hvac-sensor', label: 'HVAC sensor', category: 'Electrical', type: 'sensor', width: 10, depth: 10, color: '#f97316', isWorkstation: false, seats: 0, access: 'none', deskType: '', overlapsAllowed: true }),
+  // HVAC sensor markers: small squares, placed like the outlet dot (on a wall is fine).
+  // Orange = existing sensor, red = new sensor to install.
+  T({ id: 'hvac-sensor', label: 'HVAC sensor (existing)', category: 'Electrical', type: 'sensor', width: 10, depth: 10, color: '#f97316', isWorkstation: false, seats: 0, access: 'none', deskType: '', overlapsAllowed: true }),
+  T({ id: 'hvac-sensor-new', label: 'HVAC sensor (new)', category: 'Electrical', type: 'sensor', width: 10, depth: 10, color: '#dc2626', isWorkstation: false, seats: 0, access: 'none', deskType: '', overlapsAllowed: true }),
+  // Ceiling light marker: a yellow circle with an X (the usual lighting symbol). It is on the ceiling,
+  // so it may sit over desks, tables or walls without being flagged.
+  T({ id: 'ceiling-light', label: 'Ceiling light', category: 'Electrical', type: 'light', width: 16, depth: 16, color: '#facc15', isWorkstation: false, seats: 0, access: 'none', deskType: '', overlapsAllowed: true }),
   T({ id: 'plant', label: 'Plant', category: 'Decor', type: 'plant', width: 18, depth: 18, color: '#7fb77e', isWorkstation: false, seats: 0, access: 'none', deskType: '' }),
 ];
 
