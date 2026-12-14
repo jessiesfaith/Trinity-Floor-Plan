@@ -32,7 +32,10 @@ const PREVIOUS_STARTER_NAMES = [
   "dimension:Area B width (14')",
   // Area A was 16' x 12' until it became 14' x 10' (Nov 2026).
   "dimension:Area A length (16')",
-  "dimension:Area A width (12')",
+  // (Its old "Area A width (12')" name is current again since Dec 2026, so it is not listed as retired.)
+  // Area A was 10' deep until it became 12' (Dec 2026), and the walkway 8' until it became 6'.
+  "dimension:Area A width (10')",
+  "aisle:Walkway (8')",
   // The walkway was 7' until it became 8' (Nov 2026).
   "aisle:Walkway (7')",
   // Four HVAC units were drawn from the PDF; the suite has one (now "Dedicated tenant HVAC").

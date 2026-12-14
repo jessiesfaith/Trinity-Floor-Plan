@@ -120,6 +120,7 @@ export type FurnitureType =
   | 'tv'
   | 'whiteboard'
   | 'plant'
+  | 'outlet'
   | 'custom';
 
 /**
@@ -261,7 +262,7 @@ export interface PlanSettings {
 export interface FurnitureTemplate {
   id: string;
   label: string;
-  category: 'Workstations' | 'Cube walls' | 'Cubicle furniture' | 'Seating' | 'Tables' | 'Storage' | 'Equipment' | 'Architecture' | 'Decor' | 'Custom';
+  category: 'Workstations' | 'Cube walls' | 'Cubicle furniture' | 'Seating' | 'Tables' | 'Storage' | 'Equipment' | 'Architecture' | 'Electrical' | 'Decor' | 'Custom';
   type: FurnitureType;
   width: number;
   depth: number;

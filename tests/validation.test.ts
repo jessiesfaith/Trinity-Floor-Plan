@@ -98,6 +98,17 @@ describe('validation', () => {
     const p = createSampleProject();
     const rooms = p.scenarios[0].objects.filter((o): o is Room => o.kind === 'room' && o.roomType === 'cubicle-area');
     const areas = rooms.map((r) => Math.round(Math.abs(r.points.reduce((a, q, i) => a + (q.x * r.points[(i + 1) % 4].y - r.points[(i + 1) % 4].x * q.y), 0) / 2) / 144));
-    expect(areas.sort()).toEqual([187, 264]);
+    expect(areas.sort()).toEqual([219, 264]);
+  });
+});
+
+describe('outlet markers', () => {
+  it('an existing outlet on a wall is not a conflict', () => {
+    const p = createSampleProject();
+    const objs = p.scenarios[0].objects;
+    const w = objs.find((o) => o.kind === 'wall');
+    if (!w || w.kind !== 'wall') throw new Error('no wall');
+    const outlet = furnitureFromTemplate(BUILT_IN_TEMPLATES.find((t) => t.id === 'outlet')!, (w.a.x + w.b.x) / 2, (w.a.y + w.b.y) / 2, 'Outlet', 0);
+    expect(validate([...objs, outlet], p.settings).issues.filter((i) => i.objectIds.includes(outlet.id))).toEqual([]);
   });
 });

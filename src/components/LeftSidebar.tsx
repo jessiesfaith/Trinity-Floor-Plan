@@ -306,7 +306,9 @@ function TemplateIcon({ t }: { t: FurnitureTemplate }) {
   const h = Math.max(3, t.depth * k);
   return (
     <svg width="40" height="40" viewBox="-20 -20 40 40" aria-hidden>
-      {t.type === 'plant' ? (
+      {t.type === 'outlet' ? (
+        <circle r="9" fill={t.color} stroke="#14532d" strokeWidth="1" />
+      ) : t.type === 'plant' ? (
         <circle r={w / 2} fill={t.color} stroke="#14213d" strokeWidth="1" />
       ) : t.type === 'cubicle' ? (
         <path d={`M${-w / 2},${h / 2} V${-h / 2} H${w / 2} V${h / 2}`} fill={t.color} stroke="#14213d" strokeWidth="2" />

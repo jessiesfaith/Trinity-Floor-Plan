@@ -159,6 +159,16 @@ export function drawFurniture(ctx: Ctx, f: Furniture, pres: boolean, stroke: str
       ctx.stroke();
       break;
     }
+    case 'outlet': {
+      // Always drawn in its own color (green by default), in every view, so it reads as a marker.
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.min(hw, hd), 0, Math.PI * 2);
+      ctx.fillStyle = f.color || '#16a34a';
+      ctx.fill();
+      ctx.strokeStyle = '#14532d';
+      ctx.stroke();
+      break;
+    }
     case 'filing-cabinet':
     case 'storage-cabinet':
     case 'shelving':

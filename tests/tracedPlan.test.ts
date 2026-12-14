@@ -81,24 +81,24 @@ describe('traced Trinity plan (Floor_Plan.pdf)', () => {
     expect(h('IT / Storage')).toBeCloseTo(12, 2);
   });
 
-  it("Area A is shaded to IT / Storage and down to the walkway, labelled 14' x 10'; Area B is 12 x 22", () => {
+  it("Area A is shaded to IT / Storage and down to the walkway, labelled 14' x 12'; Area B is 12 x 22", () => {
     const a = bbox(room('Area A').points);
     expect(a.width / 12).toBeCloseTo(16, 2); // to the IT / Storage wall
-    const walk = objs.find((o) => o.kind === 'aisle' && o.name === "Walkway (8')");
+    const walk = objs.find((o) => o.kind === 'aisle' && o.name === "Walkway (6')");
     if (!walk || walk.kind !== 'aisle') throw new Error('no walkway');
     expect(a.maxY).toBeCloseTo(walk.y - walk.depth / 2, 3); // meets the walkway
     const label = (n: string) => objs.find((o) => o.kind === 'dimension' && o.name === n);
     expect(label("Area A length (14')")).toMatchObject({ measuredLabel: "14'-0\"" });
-    expect(label("Area A width (10')")).toMatchObject({ measuredLabel: "10'-0\"" });
+    expect(label("Area A width (12')")).toMatchObject({ measuredLabel: "12'-0\"" });
     expect(roomArea(room('Area B')) / 144).toBeCloseTo(264, 1);
   });
 
-  it('has an 8 ft walkway from the conference room toward Area A, and an open kitchenette with one long counter', () => {
+  it('has a 6 ft walkway from the conference room toward Area A, and an open kitchenette with one long counter', () => {
     const conf = bbox(room('Conference Room').points);
     const confTopFace = conf.minY - 5; // the conference room's clear top edge, minus its 5" wall
-    const walk = objs.find((o) => o.kind === 'aisle' && o.name === "Walkway (8')");
+    const walk = objs.find((o) => o.kind === 'aisle' && o.name === "Walkway (6')");
     if (!walk || walk.kind !== 'aisle') throw new Error('no walkway');
-    expect(walk.depth / 12).toBeCloseTo(8, 2);
+    expect(walk.depth / 12).toBeCloseTo(6, 2);
     expect((confTopFace - (walk.y + walk.depth / 2)) / 12).toBeCloseTo(0, 2); // starts at the conference room
     expect(objs.some((o) => o.kind === 'aisle' && o.name === "Walkway (5')")).toBe(false);
     // Area B runs up to the kitchenette wall: its top edge is the wall's 5" away from the kitchen floor.
@@ -132,7 +132,7 @@ describe('traced Trinity plan (Floor_Plan.pdf)', () => {
     const v = validate(g, p.settings);
     expect(v.errorCount).toBe(0);
     const ws = g.filter((o) => o.kind === 'furniture' && o.isWorkstation);
-    expect(ws.filter((o) => o.name.startsWith('Cubicle A')).length).toBe(4); // Area A is 14' x 10'
+    expect(ws.filter((o) => o.name.startsWith('Cubicle A')).length).toBe(8); // Area A is 14' x 12'
     expect(ws.filter((o) => o.name.startsWith('Cubicle B')).length).toBeGreaterThan(0);
   });
 });

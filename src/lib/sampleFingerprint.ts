@@ -49,7 +49,7 @@ export function projectFingerprint(project: unknown): string {
  * src/lib/sampleProject.ts changes, the test fails: move this value to the end of
  * PREVIOUS_SAMPLE_FINGERPRINTS and set this to the new value the test prints.
  */
-export const CURRENT_SAMPLE_FINGERPRINT = '0421f2c402100854';
+export const CURRENT_SAMPLE_FINGERPRINT = '50ffbb96fa812602';
 
 /** Fingerprints of the starter plan as shipped in earlier releases, oldest first. */
 export const PREVIOUS_SAMPLE_FINGERPRINTS: readonly string[] = [
@@ -77,6 +77,7 @@ export const PREVIOUS_SAMPLE_FINGERPRINTS: readonly string[] = [
   'ece044740a8d2386', // c342873 – Office 1 labelled 18' and 4'
   '598facda3dbe41f0', // 8e0e17d – Area A 14' x 10', walkway 8'
   '43b13ef8feabd5b0', // fe2ce97 – Area A shaded to the walkway, labelled 14' x 10'
+  '0421f2c402100854', // 4652aab – Office 1's slanted wall labelled 19'
 ];
 
 /** True when a stored project (parsed JSON, as saved) is an unedited copy of an earlier starter plan. */
