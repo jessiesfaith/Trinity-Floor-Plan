@@ -113,6 +113,17 @@ describe('outlet markers', () => {
     expect(validate([...objs, sensor], p.settings).issues.filter((i) => i.objectIds.includes(sensor.id))).toEqual([]);
   });
 
+  it('a new outlet on a wall is a red ring marker and not a conflict', () => {
+    const t = BUILT_IN_TEMPLATES.find((x) => x.id === 'outlet-new')!;
+    expect([t.type, t.color, t.category]).toEqual(['new-outlet', '#dc2626', 'Electrical']);
+    const p = createSampleProject();
+    const objs = p.scenarios[0].objects;
+    const w = objs.find((o) => o.kind === 'wall');
+    if (!w || w.kind !== 'wall') throw new Error('no wall');
+    const o = furnitureFromTemplate(t, (w.a.x + w.b.x) / 2, (w.a.y + w.b.y) / 2, 'New outlet', 0);
+    expect(validate([...objs, o], p.settings).issues.filter((i) => i.objectIds.includes(o.id))).toEqual([]);
+  });
+
   it('an existing outlet on a wall is not a conflict', () => {
     const p = createSampleProject();
     const objs = p.scenarios[0].objects;

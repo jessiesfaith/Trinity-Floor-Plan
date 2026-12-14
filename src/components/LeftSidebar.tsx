@@ -315,6 +315,11 @@ function TemplateIcon({ t }: { t: FurnitureTemplate }) {
         <rect x={-9} y={-9} width={18} height={18} fill={t.color} stroke="#7c2d12" strokeWidth="1" />
       ) : t.type === 'outlet' ? (
         <circle r="9" fill={t.color} stroke="#14532d" strokeWidth="1" />
+      ) : t.type === 'new-outlet' ? (
+        <g>
+          <circle r="10" fill="#fde2e2" stroke={t.color} strokeWidth="2" />
+          <circle r="4.5" fill="none" stroke={t.color} strokeWidth="1" />
+        </g>
       ) : t.type === 'plant' ? (
         <circle r={w / 2} fill={t.color} stroke="#14213d" strokeWidth="1" />
       ) : t.type === 'cubicle' ? (

@@ -185,13 +185,30 @@ export function drawFurniture(ctx: Ctx, f: Furniture, pres: boolean, stroke: str
       ctx.strokeStyle = '#7c2d12';
       ctx.stroke();
       break;
+    case 'new-outlet': {
+      // New outlet to install: light red disc, red ring, smaller ring inside, in every view.
+      const r = Math.min(hw, hd);
+      const red = f.color || '#dc2626';
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#fde2e2';
+      ctx.fill();
+      ctx.strokeStyle = red;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.45, 0, Math.PI * 2);
+      ctx.lineWidth = 0.75;
+      ctx.stroke();
+      break;
+    }
     case 'outlet': {
       // Always drawn in its own color (green by default), in every view, so it reads as a marker.
       ctx.beginPath();
       ctx.arc(0, 0, Math.min(hw, hd), 0, Math.PI * 2);
       ctx.fillStyle = f.color || '#16a34a';
       ctx.fill();
-      ctx.strokeStyle = '#14532d';
+      ctx.strokeStyle = '#1f2937';
       ctx.stroke();
       break;
     }
